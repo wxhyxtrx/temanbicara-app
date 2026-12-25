@@ -226,6 +226,12 @@ export const useUserStore = create<UserState>()(
         if (typeof window === "undefined") return;
         set({ profileError: null });
 
+        // Tamu (tanpa cookie sesi tb_user_status) tidak perlu memanggil /api/users/me: hindari 401 di console halaman publik
+        if (silent && !document.cookie.includes("tb_user_status=")) {
+          set(createInitialUserState());
+          return;
+        }
+
         const maxAttempts = silent ? 2 : 1;
 
         // 1. Fetch sesi real-time dari backend (/api/users/me)
