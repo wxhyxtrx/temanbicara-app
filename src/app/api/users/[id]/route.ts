@@ -4,6 +4,7 @@ import { getSessionUser, fail, displayName } from '@/lib/auth/session';
 import { normalizePhone } from '@/lib/validations/phone';
 import { revokeUserSessions } from '@/lib/auth/revoke-sessions';
 import { logActivity } from '@/lib/activity-log';
+import { buildAccountStatusNotification } from '@/lib/email/user-notify';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const STATUSES = [
@@ -366,6 +367,16 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         fields: Object.keys(userUpdates).filter((k) => k !== 'updated_at').join(',') || 'profile',
       },
     });
+
+    if (statusChanged) {
+      const notification = buildAccountStatusNotification(targetUser.role, String(body.status), body.rejection_reason);
+      if (notification) {
+        const { error: notifyError } = await supabaseAdmin
+          .from('notifications')
+          .insert({ user_id: id, ...notification });
+        if (notifyError) console.error('[USERS_PATCH_NOTIFY_ERROR]:', notifyError);
+      }
+    }
 
     const responseMessage =
       isBlockingStatusTransition && sessionRevoked === false
