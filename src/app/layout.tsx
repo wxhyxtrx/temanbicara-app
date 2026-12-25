@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins, Nunito } from "next/font/google";
 import "./globals.css";
+import { SITE_URL } from "@/lib/seo";
 import { Toaster } from "@/components/ui/sonner";
 
 const poppins = Poppins({
@@ -16,8 +17,20 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
-  title: "TemanBicara - Layanan Telekonseling & Kesehatan Mental",
-  description: "Platform telekonseling kesehatan mental privat bersama psikolog klinis berlisensi dan relawan pendengar sebaya.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "TemanBicara - Konseling Online dengan Psikolog & Curhat Sebaya",
+    template: "%s | TemanBicara",
+  },
+  description:
+    "Konseling online lewat chat privat dengan psikolog berlisensi, atau curhat dengan relawan pendengar sebaya. Bisa memakai nama samaran.",
+  // Tanpa title/description: Next.js mengisinya dari meta tiap halaman.
+  openGraph: {
+    type: "website",
+    siteName: "TemanBicara",
+    locale: "id_ID",
+  },
+  twitter: { card: "summary_large_image" },
   icons: {
     icon: "/favicon.ico",
   },

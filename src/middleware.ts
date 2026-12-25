@@ -233,8 +233,8 @@ export const config = {
     /*
      * Match all request paths except:
      * - _next/static, _next/image
-     * - favicon.ico, images, fonts
+     * - favicon.ico, robots.txt, sitemap.xml, images, fonts
      */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|woff|woff2)).*)',
+    '/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|woff|woff2)).*)',
   ],
 };

@@ -1,6 +1,9 @@
 import React from "react";
+import type { Metadata } from "next";
 import { Navbar, Footer } from "@/components/shared/organisms";
 import Landing from "@/components/views/landing-page";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function LandingPage() {
   return (

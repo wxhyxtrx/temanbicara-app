@@ -1,5 +1,11 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import ResetPasswordView from '@/components/views/reset-password';
+
+export const metadata: Metadata = {
+  title: 'Atur Ulang Kata Sandi',
+  robots: { index: false },
+};
 
 export default function ResetPasswordPage() {
   return (
