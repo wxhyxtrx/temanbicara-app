@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { logActivity } from '@/lib/activity-log';
+import { notifyAdminsNewApplicant } from '@/lib/email/admin-notify';
 import { supabaseAdmin } from '@/lib/supabase/client';
 import { getMaintenanceStatus } from '@/lib/maintenance';
 import { registerRelawanSchema } from '@/lib/validations/auth';
@@ -175,6 +176,7 @@ export async function POST(req: Request) {
     }
 
     await logActivity({ actorId: userId, actorRole: 'relawan', category: 'auth', action: 'auth.registered' });
+    await notifyAdminsNewApplicant({ role: 'relawan', name: nama_lengkap, email });
     return NextResponse.json(
       {
         success: true,
