@@ -56,7 +56,7 @@ TemanBicara membagi hak akses dan fitur ke dalam empat portal kerja, masing-masi
 - **State:** Zustand
 - **Validasi dan formulir:** Zod, React Hook Form
 - **Pengujian:** Vitest
-- **Lainnya:** Lucide React dan React Icons, Date-fns, Sonner, Vercel
+- **Lainnya:** Lucide React dan React Icons, Sonner, Vercel
 
 ## Arsitektur Singkat
 
@@ -76,7 +76,7 @@ Semua mutasi uang (top-up, bayar sesi, tip, payout, potong saldo sengketa) berja
 
 ## Pengujian
 
-188 tes otomatis (Vitest) untuk alur yang paling berisiko:
+195 tes otomatis (Vitest) untuk alur yang paling berisiko:
 
 | Area | Contoh yang diuji |
 |---|---|
