@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { Brain, MessageSquareHeart } from "lucide-react";
 import Layouts from "@/components/shared/layouts";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -8,6 +9,7 @@ import { cardTitle, onDarkButton, outlineButton, sectionTitle } from "./styles";
 
 const SERVICES = [
   {
+    icon: Brain,
     title: "Konsultasi dengan psikolog",
     description: "Untuk cemas, burnout, atau masalah yang ingin ditangani bersama ahlinya.",
     facts: [
@@ -19,6 +21,7 @@ const SERVICES = [
     deep: true,
   },
   {
+    icon: MessageSquareHeart,
     title: "Curhat ke relawan",
     description: "Untuk saat kamu hanya butuh didengarkan. Relawan menemani, bukan mendiagnosis.",
     facts: [
@@ -33,7 +36,7 @@ const SERVICES = [
 
 export default function ServicesSection() {
   return (
-    <section id="features" className="scroll-mt-20 py-16 md:py-[104px]">
+    <section id="features" className="scroll-mt-20 border-t border-slate-200/70 bg-white py-16 md:py-24 dark:border-slate-800 dark:bg-slate-900/60">
       <Layouts>
         <Reveal>
           <h2 className={sectionTitle}>Dua cara untuk mulai bercerita</h2>
@@ -43,18 +46,28 @@ export default function ServicesSection() {
         </Reveal>
 
         <div className="mt-8 grid gap-5 md:mt-12 lg:grid-cols-[1.35fr_1fr] lg:gap-6">
-          {SERVICES.map(({ title, description, facts, cta, deep }, i) => (
+          {SERVICES.map(({ icon: Icon, title, description, facts, cta, deep }, i) => (
             <Reveal
               key={title}
               delay={i * 80}
               className={cn(
-                "flex flex-col gap-5 rounded-[28px] border-[1.5px] p-6 md:p-10",
+                "flex flex-col gap-5 rounded-[28px] border-[1.5px] p-6 shadow-sm md:p-10",
                 deep
-                  ? "rounded-bl-sm border-transparent bg-teal-900 dark:bg-[#0b2e2d]"
+                  ? "rounded-bl-sm border-transparent bg-gradient-to-br from-teal-800 to-teal-950 dark:border-teal-800/60 dark:from-teal-900 dark:to-teal-950"
                   : "rounded-br-sm border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900"
               )}
             >
               <div>
+                <span
+                  className={cn(
+                    "mb-5 flex size-12 items-center justify-center rounded-xl border",
+                    deep
+                      ? "border-teal-400/30 bg-teal-500/20 text-teal-200"
+                      : "border-teal-100 bg-teal-50 text-teal-700 dark:border-teal-800 dark:bg-teal-950/80 dark:text-teal-400"
+                  )}
+                >
+                  <Icon size={24} aria-hidden />
+                </span>
                 <h3 className={cn(cardTitle, deep && "text-white")}>{title}</h3>
                 <p className={cn("mt-3", deep ? "text-teal-100" : "text-slate-600 dark:text-slate-300")}>{description}</p>
               </div>

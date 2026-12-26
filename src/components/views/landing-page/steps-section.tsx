@@ -1,36 +1,40 @@
 import React from "react";
+import { CalendarCheck, Coins, MessageCircle, UserPlus } from "lucide-react";
 import Layouts from "@/components/shared/layouts";
 import { Reveal } from "./reveal";
 import { sectionTitle } from "./styles";
 
 const STEPS = [
-  ["Daftar", "Pakai email atau Google. Nama samaran bisa diaktifkan di pengaturan."],
-  ["Isi koin", "Bayar lewat Midtrans dengan QRIS, VA, atau e-wallet."],
-  ["Pilih jadwal", "Lihat profil, tarif, dan ulasan, lalu ambil waktu yang kosong."],
-  ["Mulai sesi", "Masuk ke ruang chat saat jadwalnya tiba."],
+  { icon: UserPlus, title: "Daftar", description: "Pakai email atau Google. Nama samaran bisa diaktifkan di pengaturan." },
+  { icon: Coins, title: "Isi koin", description: "Bayar lewat Midtrans dengan QRIS, VA, atau e-wallet." },
+  { icon: CalendarCheck, title: "Pilih jadwal", description: "Lihat profil, tarif, dan ulasan, lalu ambil waktu yang kosong." },
+  { icon: MessageCircle, title: "Mulai sesi", description: "Masuk ke ruang chat saat jadwalnya tiba." },
 ];
 
 export default function StepsSection() {
   return (
-    <section id="cara-kerja" className="scroll-mt-20 bg-teal-50 py-16 md:py-[104px] dark:bg-[#0d1b22]">
+    <section id="cara-kerja" className="scroll-mt-20 bg-slate-50 py-16 md:py-24 dark:bg-slate-950">
       <Layouts>
         <Reveal>
-          <h2 className={sectionTitle}>Dari daftar sampai sesi pertama</h2>
+          <h2 className={`${sectionTitle} md:text-center`}>Dari daftar sampai sesi pertama</h2>
         </Reveal>
-        <ol className="mt-8 grid gap-7 sm:grid-cols-2 sm:gap-10 md:mt-14 lg:grid-cols-4">
-          {STEPS.map(([title, description], i) => (
+        <ol className="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-5 md:mt-12 lg:grid-cols-4">
+          {STEPS.map(({ icon: Icon, title, description }, i) => (
             <li key={title}>
-              <Reveal delay={i * 80} className="flex gap-4 sm:flex-col sm:gap-5">
-                <span
-                  aria-hidden
-                  className="flex size-11 shrink-0 items-center justify-center rounded-full rounded-bl-sm border-2 border-teal-700 bg-white font-poppins text-lg font-bold text-teal-700 dark:bg-slate-900 dark:text-teal-400"
-                >
-                  {i + 1}
-                </span>
-                <div>
-                  <h3 className="text-xl font-bold">{title}</h3>
-                  <p className="mt-2 text-slate-600 dark:text-slate-300">{description}</p>
+              <Reveal
+                delay={i * 80}
+                className="h-full rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="flex size-11 items-center justify-center rounded-xl bg-teal-700 text-white">
+                    <Icon size={20} aria-hidden />
+                  </span>
+                  <span aria-hidden className="font-poppins text-xl font-bold text-slate-500 dark:text-slate-400">
+                    {i + 1}
+                  </span>
                 </div>
+                <h3 className="mt-5 text-xl font-bold">{title}</h3>
+                <p className="mt-2 text-slate-600 dark:text-slate-300">{description}</p>
               </Reveal>
             </li>
           ))}

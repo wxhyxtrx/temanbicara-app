@@ -25,7 +25,7 @@ function Bubble({ mine, delay, className, children }: { mine?: boolean; delay: n
 /** Contoh ruang sesi di hero. Hanya gambaran: tidak ada bagian yang bisa ditekan. */
 export function ChatPreview() {
   return (
-    <figure className="w-full lg:w-[520px] shrink-0">
+    <figure className="w-full lg:w-[460px] xl:w-[520px] shrink-0">
       <div
         role="img"
         aria-label="Contoh ruang sesi: pasien bercerita susah tidur, psikolog bertanya sejak kapan, lalu pasien membalas dengan pesan suara."

@@ -116,11 +116,11 @@ export function Navbar() {
             }}
             className="cursor-pointer"
           >
-            <Logo size="lg" />
+            <Logo showTagline size="md" />
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-6 xl:gap-9 font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300">
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-9 font-poppins text-sm xl:text-[15px] font-medium whitespace-nowrap text-slate-600 dark:text-slate-300">
             <Link
               href={pathname === "/" ? "#features" : "/#features"}
               onClick={(e) => handleNavClick(e, "features")}
@@ -156,7 +156,7 @@ export function Navbar() {
               href={pathname === "/" ? "#darurat" : "/#darurat"}
               onClick={(e) => handleNavClick(e, "darurat")}
               aria-label="Darurat 119"
-              className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg font-bold text-rose-700 hover:underline underline-offset-4 dark:text-rose-300"
+              className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 text-sm font-semibold text-rose-700 transition-colors hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300 dark:hover:bg-rose-900/40"
             >
               <Phone size={18} aria-hidden />
               <span className="hidden xl:inline">Darurat 119</span>
