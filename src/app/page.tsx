@@ -7,7 +7,7 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-slate-50/50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-nunito transition-colors duration-200">
+    <div className="min-h-screen bg-white dark:bg-background text-slate-900 dark:text-slate-100 flex flex-col font-nunito transition-colors duration-200">
       <Navbar />
       <main className="flex-1">
         <Landing />

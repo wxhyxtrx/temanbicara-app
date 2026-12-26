@@ -7,8 +7,11 @@ import Layouts from "@/components/shared/layouts";
 import { Logo } from "@/components/shared/atoms/Logo";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/shared/atoms/theme-toggle";
-import { Menu, X, HeartPulse, LayoutDashboard, ArrowRight } from "lucide-react";
+import { Menu, X, Phone, LayoutDashboard, ArrowRight } from "lucide-react";
 import { useUserStore } from "@/store/user-store";
+
+const smooth = (): ScrollBehavior =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -38,7 +41,7 @@ export function Navbar() {
     setMobileMenuOpen(false);
     const element = document.getElementById(id);
     if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
+      element.scrollIntoView({ behavior: smooth() });
     }
   };
 
@@ -51,7 +54,7 @@ export function Navbar() {
       e.preventDefault();
       const element = document.getElementById(sectionId);
       if (element) {
-        element.scrollIntoView({ behavior: "smooth" });
+        element.scrollIntoView({ behavior: smooth() });
       }
     }
   };
@@ -113,52 +116,54 @@ export function Navbar() {
             }}
             className="cursor-pointer"
           >
-            <Logo showTagline size="md" />
+            <Logo size="lg" />
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-7 lg:gap-9 font-medium text-sm text-slate-600 dark:text-slate-300 font-heading">
+          <nav className="hidden lg:flex items-center gap-6 xl:gap-9 font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300">
             <Link
               href={pathname === "/" ? "#features" : "/#features"}
               onClick={(e) => handleNavClick(e, "features")}
               className="cursor-pointer hover:text-teal-700 dark:hover:text-teal-400 transition-colors"
             >
-              Layanan Terapi
+              Layanan
             </Link>
             <Link
               href={pathname === "/" ? "#cara-kerja" : "/#cara-kerja"}
               onClick={(e) => handleNavClick(e, "cara-kerja")}
               className="cursor-pointer hover:text-teal-700 dark:hover:text-teal-400 transition-colors"
             >
-              Cara Kerja
+              Cara kerja
             </Link>
             <Link
-              href={pathname === "/" ? "#join" : "/#join"}
-              onClick={(e) => handleNavClick(e, "join")}
+              href={pathname === "/" ? "#privasi" : "/#privasi"}
+              onClick={(e) => handleNavClick(e, "privasi")}
               className="cursor-pointer hover:text-teal-700 dark:hover:text-teal-400 transition-colors"
             >
-              Tentang Kami
+              Privasi
             </Link>
             <Link
               href="/help-center"
               className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors"
             >
-              Pusat Bantuan
+              Pusat bantuan
             </Link>
           </nav>
 
           {/* Desktop Action Group */}
-          <div className="hidden md:flex items-center gap-2.5">
+          <div className="hidden lg:flex items-center gap-3 xl:gap-4 whitespace-nowrap">
             <Link
-              href="/help-center"
-              className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition-colors"
+              href={pathname === "/" ? "#darurat" : "/#darurat"}
+              onClick={(e) => handleNavClick(e, "darurat")}
+              aria-label="Darurat 119"
+              className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg font-bold text-rose-700 hover:underline underline-offset-4 dark:text-rose-300"
             >
-              <HeartPulse size={14} className="text-rose-600 dark:text-rose-400" />
-              Hotline 119
+              <Phone size={18} aria-hidden />
+              <span className="hidden xl:inline">Darurat 119</span>
             </Link>
 
             {/* Dark / Light Mode Toggle */}
-            <ThemeToggle />
+            <ThemeToggle className="h-11 w-11" />
 
             {!mounted ? (
               <span role="status" className="text-xs text-slate-500 dark:text-slate-400">Memuat sesi...</span>
@@ -190,32 +195,33 @@ export function Navbar() {
             ) : (
               /* Guest Actions (Not Logged In) */
               <>
-                <Link href="/login">
-                  <Button
-                    variant="ghost"
-                    className="text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white font-semibold cursor-pointer text-xs sm:text-sm"
-                  >
-                    Masuk
-                  </Button>
-                </Link>
-                <Link href="/register">
-                  <Button
-                    className="bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl px-4 sm:px-5 cursor-pointer shadow-xs text-xs sm:text-sm"
-                  >
-                    Mulai Konseling
-                  </Button>
-                </Link>
+                <Button asChild variant="ghost" className="h-11 px-3 text-base font-bold">
+                  <Link href="/login">Masuk</Link>
+                </Button>
+                <Button asChild className="h-12 rounded-xl bg-teal-700 px-5 text-base font-bold text-white shadow-none transition duration-150 hover:bg-teal-800 active:scale-[0.98] motion-reduce:transform-none xl:px-6">
+                  <Link href="/register">Mulai Konseling</Link>
+                </Button>
               </>
             )}
           </div>
 
           {/* Mobile Menu & Theme Toggle */}
-          <div className="flex md:hidden items-center gap-2">
-            <ThemeToggle />
+          <div className="flex lg:hidden items-center gap-1">
+            <Link
+              href={pathname === "/" ? "#darurat" : "/#darurat"}
+              onClick={(e) => handleNavClick(e, "darurat")}
+              aria-label="Darurat 119"
+              className="flex size-11 items-center justify-center rounded-lg text-rose-700 dark:text-rose-300"
+            >
+              <Phone size={22} aria-hidden />
+            </Link>
+            <ThemeToggle className="h-11 w-11" />
             <button
-              className="p-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+              type="button"
+              className="flex size-11 items-center justify-center rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Toggle menu"
+              aria-label={mobileMenuOpen ? "Tutup menu" : "Buka menu"}
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
@@ -224,35 +230,35 @@ export function Navbar() {
 
         {/* Mobile Navigation Dropdown */}
         {mobileMenuOpen && (
-          <div className="md:hidden pt-4 pb-6 px-2 border-t border-slate-200 dark:border-slate-800 mt-3 animate-in fade-in slide-in-from-top-2 duration-200">
-            <div className="flex flex-col space-y-3 font-heading text-slate-800 dark:text-slate-200 text-sm">
+          <div className="lg:hidden pt-4 pb-6 px-2 border-t border-slate-200 dark:border-slate-800 mt-3 animate-in fade-in slide-in-from-top-2 duration-200">
+            <div className="flex flex-col space-y-3 font-semibold text-slate-800 dark:text-slate-200">
               <Link
                 href={pathname === "/" ? "#features" : "/#features"}
                 onClick={(e) => handleNavClick(e, "features")}
-                className="cursor-pointer hover:text-teal-700 dark:hover:text-teal-400 transition-colors py-2 px-2 rounded-md hover:bg-slate-50 dark:hover:bg-slate-900"
+                className="cursor-pointer hover:text-teal-700 dark:hover:text-teal-400 transition-colors py-2.5 px-2 rounded-md hover:bg-slate-50 dark:hover:bg-slate-900"
               >
-                Layanan Terapi
+                Layanan
               </Link>
               <Link
                 href={pathname === "/" ? "#cara-kerja" : "/#cara-kerja"}
                 onClick={(e) => handleNavClick(e, "cara-kerja")}
-                className="cursor-pointer hover:text-teal-700 dark:hover:text-teal-400 transition-colors py-2 px-2 rounded-md hover:bg-slate-50 dark:hover:bg-slate-900"
+                className="cursor-pointer hover:text-teal-700 dark:hover:text-teal-400 transition-colors py-2.5 px-2 rounded-md hover:bg-slate-50 dark:hover:bg-slate-900"
               >
-                Cara Kerja
+                Cara kerja
               </Link>
               <Link
-                href={pathname === "/" ? "#join" : "/#join"}
-                onClick={(e) => handleNavClick(e, "join")}
-                className="cursor-pointer hover:text-teal-700 dark:hover:text-teal-400 transition-colors py-2 px-2 rounded-md hover:bg-slate-50 dark:hover:bg-slate-900"
+                href={pathname === "/" ? "#privasi" : "/#privasi"}
+                onClick={(e) => handleNavClick(e, "privasi")}
+                className="cursor-pointer hover:text-teal-700 dark:hover:text-teal-400 transition-colors py-2.5 px-2 rounded-md hover:bg-slate-50 dark:hover:bg-slate-900"
               >
-                Tentang Kami
+                Privasi
               </Link>
               <Link
                 href="/help-center"
                 onClick={() => setMobileMenuOpen(false)}
-                className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors py-2 px-2 rounded-md hover:bg-slate-50 dark:hover:bg-slate-900"
+                className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors py-2.5 px-2 rounded-md hover:bg-slate-50 dark:hover:bg-slate-900"
               >
-                Pusat Bantuan
+                Pusat bantuan
               </Link>
 
               {!mounted ? (
@@ -285,16 +291,12 @@ export function Navbar() {
               ) : (
                 /* Mobile Guest Actions (Not Logged In) */
                 <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-col gap-2.5">
-                  <Link href="/login" className="w-full">
-                    <Button variant="outline" className="w-full font-semibold border-slate-300 dark:border-slate-700 dark:text-slate-200">
-                      Masuk ke Akun
-                    </Button>
-                  </Link>
-                  <Link href="/register" className="w-full">
-                    <Button className="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl">
-                      Mulai Konseling Sekarang
-                    </Button>
-                  </Link>
+                  <Button asChild variant="outline" className="h-12 w-full rounded-xl border-slate-300 text-base font-bold text-slate-900 dark:border-slate-700 dark:text-slate-200">
+                    <Link href="/login">Masuk</Link>
+                  </Button>
+                  <Button asChild className="h-12 w-full rounded-xl bg-teal-700 text-base font-bold text-white hover:bg-teal-800">
+                    <Link href="/register">Mulai Konseling</Link>
+                  </Button>
                 </div>
               )}
             </div>

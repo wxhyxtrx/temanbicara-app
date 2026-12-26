@@ -172,7 +172,7 @@ export default function PublicHelpCenterPage() {
     <div className="min-h-screen bg-slate-50/50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-nunito transition-colors duration-200">
       <Navbar />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 space-y-8">
+      <main className="flex-1 max-w-[1248px] w-full mx-auto px-5 sm:px-6 py-8 md:py-12 space-y-8">
         {/* 1. Page Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div className="space-y-1 min-w-0">

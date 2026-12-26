@@ -45,11 +45,15 @@ export function ThemeToggle({ className = "", variant = "outline" }: ThemeToggle
       title={isDark ? "Beralih ke Mode Terang (Light Mode)" : "Beralih ke Mode Gelap (Dark Mode)"}
       aria-label="Toggle theme mode"
     >
-      {isDark ? (
-        <Sun size={17} className="text-amber-400 animate-in spin-in-90 duration-300" />
-      ) : (
-        <Moon size={17} className="text-slate-700 animate-in spin-in-90 duration-300" />
-      )}
+      {/* Kedua ikon ditumpuk supaya bulan berputar halus menjadi matahari. */}
+      <Sun
+        size={17}
+        className={`absolute text-amber-400 transition duration-300 motion-reduce:transition-none ${isDark ? "" : "rotate-90 scale-0 opacity-0"}`}
+      />
+      <Moon
+        size={17}
+        className={`absolute text-slate-700 transition duration-300 motion-reduce:transition-none ${isDark ? "-rotate-90 scale-0 opacity-0" : ""}`}
+      />
     </Button>
   );
 }
