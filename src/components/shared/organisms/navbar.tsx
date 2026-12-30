@@ -116,7 +116,7 @@ export function Navbar() {
             }}
             className="cursor-pointer"
           >
-            <Logo showTagline size="md" />
+            <Logo showTagline size="nav" />
           </Link>
 
           {/* Desktop Navigation Links */}

@@ -5,7 +5,8 @@ interface LogoProps {
   className?: string;
   variant?: "light" | "dark";
   showTagline?: boolean;
-  size?: "sm" | "md" | "lg";
+  /** "nav": lebih besar di HP dan tablet, dan tagline disembunyikan di HP karena tidak muat satu baris. */
+  size?: "sm" | "md" | "lg" | "nav";
   href?: string;
 }
 
@@ -20,12 +21,14 @@ export function Logo({
     sm: "w-8 h-8",
     md: "w-9 h-9",
     lg: "w-11 h-11",
+    nav: "w-10 h-10 lg:w-9 lg:h-9",
   };
 
   const textSizes = {
     sm: "text-base",
     md: "text-lg",
     lg: "text-xl",
+    nav: "text-xl lg:text-lg",
   };
 
   const isDark = variant === "dark";
@@ -84,7 +87,7 @@ export function Logo({
         </span>
         {showTagline && (
           <span
-            className={`text-[10px] font-medium tracking-wide uppercase ${
+            className={`text-[10px] font-medium tracking-wide uppercase whitespace-nowrap ${size === "nav" ? "max-lg:text-[11px] max-sm:hidden" : ""} ${
               isDark ? "text-slate-400" : "text-slate-500 dark:text-slate-400"
             }`}
           >
