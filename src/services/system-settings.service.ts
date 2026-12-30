@@ -77,6 +77,7 @@ export class SystemSettingsService {
       relawan: settings.relawan,
       upload: settings.upload,
       refund_policy: settings.refund_policy,
+      patient_noshow: settings.patient_noshow,
       revenue_share: settings.revenue_share,
       booking: settings.booking,
       rating: settings.rating,

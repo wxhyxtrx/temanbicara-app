@@ -80,6 +80,7 @@ export const DEFAULT_PUBLIC_SETTINGS: PublicSettings = {
   relawan: DEFAULT_SYSTEM_SETTINGS.relawan,
   upload: DEFAULT_SYSTEM_SETTINGS.upload,
   refund_policy: DEFAULT_SYSTEM_SETTINGS.refund_policy,
+  patient_noshow: DEFAULT_SYSTEM_SETTINGS.patient_noshow,
   revenue_share: DEFAULT_SYSTEM_SETTINGS.revenue_share,
   booking: DEFAULT_SYSTEM_SETTINGS.booking,
   rating: DEFAULT_SYSTEM_SETTINGS.rating,

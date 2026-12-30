@@ -65,6 +65,7 @@ export type PublicSettings = Pick<
   | 'relawan'
   | 'upload'
   | 'refund_policy'
+  | 'patient_noshow'
   | 'booking'
   | 'rating'
 > & {
