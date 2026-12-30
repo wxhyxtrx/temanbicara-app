@@ -1,11 +1,12 @@
 import React from "react";
 import Link from "next/link";
-import { Award, Clock, HeartHandshake, Lock } from "lucide-react";
+import { ArrowDown, Award, Clock, HeartHandshake, Lock } from "lucide-react";
 import Layouts from "@/components/shared/layouts";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { ChatPreview } from "./chat-preview";
 import { Reveal } from "./reveal";
-import { outlineButton, primaryButton } from "./styles";
+import { primaryButton } from "./styles";
 
 const HIGHLIGHTS = [
   { icon: Award, title: "SIPPK", description: "Izin psikolog diperiksa admin" },
@@ -18,7 +19,7 @@ export default function HeroSection() {
   return (
     <section
       id="hero"
-      className="relative overflow-hidden bg-gradient-to-b from-teal-50 via-teal-50/40 to-white pt-8 pb-12 lg:pt-12 lg:pb-14 dark:from-teal-950/40 dark:via-slate-950 dark:to-slate-950"
+      className="relative overflow-hidden bg-gradient-to-b from-teal-50 via-teal-50/40 to-white pt-8 pb-8 lg:pt-12 lg:pb-10 dark:from-teal-950/40 dark:via-slate-950 dark:to-slate-950"
     >
       {/* Satu cahaya lembut di belakang ruang chat, supaya mata tertuju ke sana. */}
       <div
@@ -29,30 +30,25 @@ export default function HeroSection() {
       <Layouts className="relative">
         <div className="flex flex-col gap-11 lg:flex-row lg:items-center lg:gap-14 xl:gap-20">
           <div className="flex flex-1 flex-col gap-5 lg:gap-7">
-            <h1 className="text-4xl font-bold leading-[1.22] tracking-tight md:text-5xl xl:text-[54px]">
-              Ruang Tenang untuk Didengar, Dipahami, dan{" "}
-              <span className="relative inline-block whitespace-nowrap text-teal-700 dark:text-teal-400">
-                Pulih Kembali
-                <svg
-                  aria-hidden
-                  className="absolute -bottom-2 left-0 h-3 w-full text-teal-300 dark:text-teal-500/50"
-                  viewBox="0 0 100 12"
-                  preserveAspectRatio="none"
-                >
-                  <path d="M0,8 Q50,0 100,8" stroke="currentColor" strokeWidth="4" fill="none" />
-                </svg>
-              </span>
+            <h1 className="text-[32px] font-semibold leading-[1.15] tracking-tight sm:text-5xl lg:text-[42px] xl:text-[58px]">
+              <span className="block">Ruang tenang untuk</span>
+              <span className="block">didengar, dipahami,</span>
+              <span className="block text-teal-700 dark:text-teal-400">dan pulih kembali</span>
             </h1>
-            <p className="max-w-[480px] text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="max-w-[460px] text-lg leading-relaxed text-slate-600 xl:text-xl xl:leading-relaxed dark:text-slate-300">
               Chat dengan psikolog klinis, atau curhat dulu ke relawan pendengar sebaya.
             </p>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Button asChild className={primaryButton}>
+            <div className="mt-2 flex flex-col items-center gap-2 sm:flex-row sm:gap-7">
+              <Button asChild className={cn(primaryButton, "h-14 px-8 text-lg")}>
                 <Link href="/register">Mulai Konseling</Link>
               </Button>
-              <Button asChild className={outlineButton}>
-                <a href="#cara-kerja">Lihat cara kerja</a>
-              </Button>
+              <a
+                href="#cara-kerja"
+                className="inline-flex min-h-11 items-center gap-2 font-bold text-teal-800 underline-offset-4 hover:underline dark:text-teal-300"
+              >
+                Lihat cara kerja
+                <ArrowDown size={18} aria-hidden />
+              </a>
             </div>
           </div>
           <ChatPreview />

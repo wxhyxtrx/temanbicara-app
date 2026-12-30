@@ -36,13 +36,13 @@ const SERVICES = [
 
 export default function ServicesSection() {
   return (
-    <section id="features" className="scroll-mt-20 border-t border-slate-200/70 bg-white py-12 md:py-16 dark:border-slate-800 dark:bg-slate-900/60">
+    <section id="features" className="scroll-mt-20 bg-white pt-8 pb-12 md:pt-10 md:pb-16 dark:bg-slate-950">
       <Layouts>
-        <Reveal className="lg:flex lg:items-end lg:justify-between lg:gap-10">
-          <h2 className={sectionTitle}>Dua cara untuk mulai bercerita</h2>
-          <p className="mt-3 text-lg text-slate-600 lg:mt-0 lg:max-w-[420px] dark:text-slate-300">
-            Pilih sesuai yang kamu butuhkan sekarang. Kamu boleh mencoba keduanya.
-          </p>
+        <Reveal className="md:text-center">
+          <h2 className={sectionTitle}>
+            Dua cara untuk <span className="text-teal-700 dark:text-teal-400">mulai bercerita</span>
+          </h2>
+          <p className="mt-2 text-lg text-slate-600 dark:text-slate-300">Pilih yang kamu butuhkan sekarang, atau coba keduanya.</p>
         </Reveal>
 
         <div className="mt-6 grid gap-5 md:mt-8 lg:grid-cols-[1.35fr_1fr] lg:gap-6">
