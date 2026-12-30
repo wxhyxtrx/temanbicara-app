@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowUp, Play } from "lucide-react";
+import { ArrowUp, Mic, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Reveal } from "./reveal";
 
@@ -25,13 +25,13 @@ function Bubble({ mine, delay, className, children }: { mine?: boolean; delay: n
 /** Contoh ruang sesi di hero. Hanya gambaran: tidak ada bagian yang bisa ditekan. */
 export function ChatPreview() {
   return (
-    <div className="w-full lg:w-[420px] xl:w-[460px] shrink-0">
+    <div className="w-full lg:w-[460px] xl:w-[520px] shrink-0">
       <div
         role="img"
         aria-label="Contoh ruang sesi: pasien bercerita susah tidur, psikolog bertanya sejak kapan, lalu pasien membalas dengan pesan suara."
-        className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_20px_48px_-12px_rgb(15_23_42/0.12)] dark:border-slate-700 dark:bg-slate-900"
+        className="overflow-hidden rounded-3xl border border-slate-300 bg-white shadow-[0_20px_48px_-12px_rgb(15_23_42/0.12)] dark:border-slate-700 dark:bg-slate-900"
       >
-        <div className="border-b border-slate-200 px-5 py-4 dark:border-slate-800">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-300 px-5 py-4 dark:border-slate-700">
           <div className="flex items-center gap-3">
             <span className="flex size-11 items-center justify-center rounded-full bg-teal-50 font-poppins text-lg font-bold text-teal-700 dark:bg-teal-950 dark:text-teal-400">
               P
@@ -41,11 +41,15 @@ export function ChatPreview() {
               <p className="text-sm text-slate-600 dark:text-slate-300">Izin praktik sudah diperiksa</p>
             </div>
           </div>
+          <div className="text-right">
+            <p className="font-bold tabular-nums text-teal-700 dark:text-teal-400">38:12</p>
+            <p className="text-sm text-slate-600 dark:text-slate-300">tersisa</p>
+          </div>
         </div>
 
-        <Reveal threshold={0.7} className="chat-list flex flex-col gap-4 px-5 py-6">
-          <Bubble mine delay={400}>Akhir-akhir ini susah tidur.</Bubble>
-          <Bubble delay={1300}>Sejak kapan mulai terasa?</Bubble>
+        <Reveal threshold={0.85} className="chat-list flex flex-col gap-3 px-5 pt-5 pb-3">
+          <Bubble mine delay={400}>Akhir-akhir ini susah tidur. Kepala rasanya penuh terus.</Bubble>
+          <Bubble delay={1300}>Terima kasih sudah cerita. Sejak kapan mulai terasa seperti itu?</Bubble>
           <Bubble mine delay={2300} className="flex items-center gap-3">
             <Play size={18} fill="currentColor" />
             <span className="flex h-7 items-center gap-[3px]">
@@ -55,11 +59,17 @@ export function ChatPreview() {
             </span>
             <span className="text-sm font-semibold tabular-nums">0:24</span>
           </Bubble>
+          <Bubble delay={3300} className="py-2 text-sm font-semibold text-slate-600 dark:text-slate-300">
+            Sedang mengetik
+          </Bubble>
         </Reveal>
 
-        <div className="flex gap-2 px-4 pb-4">
+        <div className="flex gap-2 px-4 pt-3 pb-4">
           <span className="flex h-12 flex-1 items-center rounded-xl border border-slate-300 px-4 text-slate-600 dark:border-slate-700 dark:text-slate-300">
             Tulis pesan
+          </span>
+          <span className="flex size-12 items-center justify-center rounded-xl border border-slate-300 dark:border-slate-700">
+            <Mic size={22} />
           </span>
           <span className="flex size-12 items-center justify-center rounded-xl bg-teal-700 text-white">
             <ArrowUp size={22} />

@@ -21,7 +21,7 @@ const ACCESS = [
 
 export default function SupportSection() {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-teal-900 via-teal-950 to-slate-950 py-12 text-white md:py-16">
+    <section className="relative overflow-hidden bg-gradient-to-b from-teal-900 via-teal-950 to-slate-950 py-16 text-white md:py-24">
       <div aria-hidden className="pointer-events-none absolute top-0 right-1/4 size-96 rounded-full bg-teal-500/10 blur-3xl" />
 
       <Layouts className="relative flex flex-col gap-12 lg:flex-row lg:items-center lg:gap-20">
@@ -32,7 +32,7 @@ export default function SupportSection() {
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-teal-100/90">
             Lelah, cemas, dan hampa itu berat kalau disimpan sendiri. Pilih teman bicara yang kamu butuhkan sekarang.
           </p>
-          <ul className="mt-6 space-y-3 text-teal-100">
+          <ul className="mt-8 space-y-4 text-teal-100">
             {POINTS.map((point) => (
               <li key={point} className="flex gap-3">
                 <CheckCircle2 size={20} aria-hidden className="mt-0.5 shrink-0 text-emerald-400" />
@@ -40,7 +40,7 @@ export default function SupportSection() {
               </li>
             ))}
           </ul>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <Button asChild className={onDarkButton}>
               <Link href="/register">Daftar sekarang</Link>
             </Button>

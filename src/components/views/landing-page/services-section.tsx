@@ -11,7 +11,7 @@ const SERVICES = [
   {
     icon: Brain,
     title: "Konsultasi dengan psikolog",
-    description: "Untuk cemas, burnout, atau masalah yang ingin ditangani bersama ahlinya. Izin praktiknya diperiksa admin.",
+    description: "Untuk cemas, burnout, atau masalah yang ingin ditangani bersama ahlinya.",
     facts: [
       ["Durasi", "45 menit, bisa ditambah 10 menit"],
       ["Cara bicara", "Chat, gambar, dan pesan suara"],
@@ -36,22 +36,22 @@ const SERVICES = [
 
 export default function ServicesSection() {
   return (
-    <section id="features" className="scroll-mt-20 bg-white pt-8 pb-12 md:pt-10 md:pb-16 dark:bg-slate-950">
+    <section id="features" className="scroll-mt-20 bg-white pt-10 pb-16 md:pt-16 md:pb-24 dark:bg-slate-950">
       <Layouts>
         <Reveal className="md:text-center">
           <h2 className={sectionTitle}>
             Dua cara untuk <span className="text-teal-700 dark:text-teal-400">mulai bercerita</span>
           </h2>
-          <p className="mt-2 text-lg text-slate-600 dark:text-slate-300">Pilih yang kamu butuhkan sekarang, atau coba keduanya.</p>
+          <p className="mt-4 text-lg text-slate-600 dark:text-slate-300">Pilih yang kamu butuhkan sekarang, atau coba keduanya.</p>
         </Reveal>
 
-        <div className="mt-6 grid gap-5 md:mt-8 lg:grid-cols-[1.35fr_1fr] lg:gap-6">
+        <div className="mt-10 grid gap-6 md:mt-14 lg:grid-cols-[1.35fr_1fr] lg:gap-8">
           {SERVICES.map(({ icon: Icon, title, description, facts, cta, deep }, i) => (
             <Reveal
               key={title}
               delay={i * 80}
               className={cn(
-                "flex flex-col gap-5 rounded-[28px] border-[1.5px] p-6 shadow-sm md:p-8",
+                "flex flex-col gap-7 rounded-[28px] border-[1.5px] p-6 shadow-sm md:p-10",
                 deep
                   ? "rounded-bl-sm border-transparent bg-gradient-to-br from-teal-800 to-teal-950 dark:border-teal-800/60 dark:from-teal-900 dark:to-teal-950"
                   : "rounded-br-sm border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900"
@@ -60,7 +60,7 @@ export default function ServicesSection() {
               <div>
                 <span
                   className={cn(
-                    "mb-5 flex size-12 items-center justify-center rounded-xl border",
+                    "mb-6 flex size-12 items-center justify-center rounded-xl border",
                     deep
                       ? "border-teal-400/30 bg-teal-500/20 text-teal-200"
                       : "border-teal-100 bg-teal-50 text-teal-700 dark:border-teal-800 dark:bg-teal-950/80 dark:text-teal-400"
@@ -76,7 +76,7 @@ export default function ServicesSection() {
                   <div
                     key={label}
                     className={cn(
-                      "flex gap-4 border-t py-3",
+                      "flex gap-4 border-t py-3.5",
                       deep ? "border-teal-100/20" : "border-slate-300 dark:border-slate-700"
                     )}
                   >

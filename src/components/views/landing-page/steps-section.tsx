@@ -13,17 +13,17 @@ const STEPS = [
 
 export default function StepsSection() {
   return (
-    <section id="cara-kerja" className="scroll-mt-20 bg-slate-50 py-12 md:py-16 dark:bg-slate-950">
+    <section id="cara-kerja" className="scroll-mt-20 bg-slate-50 py-16 md:py-20 dark:bg-slate-950">
       <Layouts>
         <Reveal>
           <h2 className={`${sectionTitle} md:text-center`}>Dari daftar sampai sesi pertama</h2>
         </Reveal>
-        <ol className="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-5 md:mt-8 lg:grid-cols-4">
+        <ol className="mt-10 grid gap-5 sm:grid-cols-2 md:mt-12 lg:gap-6 lg:grid-cols-4">
           {STEPS.map(({ icon: Icon, title, description }, i) => (
             <li key={title}>
               <Reveal
                 delay={i * 80}
-                className="h-full rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                className="h-full rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:p-7 dark:border-slate-800 dark:bg-slate-900"
               >
                 <div className="flex items-center justify-between">
                   <span className="flex size-11 items-center justify-center rounded-xl bg-teal-700 text-white">
@@ -33,7 +33,7 @@ export default function StepsSection() {
                     {i + 1}
                   </span>
                 </div>
-                <h3 className="mt-5 text-xl font-bold">{title}</h3>
+                <h3 className="mt-6 text-xl font-bold">{title}</h3>
                 <p className="mt-2 text-slate-600 dark:text-slate-300">{description}</p>
               </Reveal>
             </li>
