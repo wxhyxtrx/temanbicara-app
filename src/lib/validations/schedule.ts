@@ -76,7 +76,15 @@ export const createTimeOffSchema = z
       .optional(),
   })
   .refine((data) => new Date(data.end_at).getTime() > new Date(data.start_at).getTime(), {
-    message: 'Waktu selesai (end_at) harus lebih besar dari waktu mulai (start_at)',
+    message: 'Waktu selesai harus lebih besar dari waktu mulai',
+    path: ['end_at'],
+  })
+  .refine((data) => Date.parse(data.end_at) > Date.now(), {
+    message: 'Waktu libur sudah lewat. Pilih tanggal hari ini atau setelahnya.',
+    path: ['end_at'],
+  })
+  .refine((data) => Date.parse(data.end_at) <= Date.now() + 366 * 86_400_000, {
+    message: 'Libur hanya bisa dicatat sampai 1 tahun ke depan',
     path: ['end_at'],
   });
 

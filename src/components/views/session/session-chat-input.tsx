@@ -151,6 +151,7 @@ export function SessionChatInput({
             type="text"
             placeholder={placeholder}
             value={inputMessage}
+            maxLength={4000}
             disabled={isSending}
             onChange={(e) => setInputMessage(e.target.value)}
             onKeyDown={(e) => {

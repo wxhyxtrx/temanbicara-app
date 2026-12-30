@@ -204,6 +204,13 @@ export async function POST(
       return fail(409, 'INVALID_TICKET_STATUS', 'Tiket belum diambil oleh relawan pendamping.');
     }
 
+    if (parsed.data.media_path) {
+      const { data: uploaded } = await supabaseAdmin.storage.from('session-media').exists(parsed.data.media_path);
+      if (!uploaded) {
+        return fail(409, 'MEDIA_NOT_UPLOADED', 'Berkas belum selesai diunggah. Silakan kirim ulang.');
+      }
+    }
+
     if (ticket.status === 'claimed') {
       if (isPatient) {
         return fail(409, 'SESSION_NOT_ACTIVE', 'Sesi belum aktif. Menunggu sapaan pertama dari relawan.');

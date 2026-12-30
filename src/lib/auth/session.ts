@@ -82,8 +82,8 @@ export function displayName(user: Pick<UserEntity, 'email'>, profile: Record<str
 }
 
 export function pageParams(url: URL, defaultLimit = 12) {
-  const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
-  const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || defaultLimit));
+  const page = Math.min(1_000_000, Math.max(1, Math.trunc(Number(url.searchParams.get('page'))) || 1));
+  const limit = Math.min(100, Math.max(1, Math.trunc(Number(url.searchParams.get('limit'))) || defaultLimit));
   return { page, limit, from: (page - 1) * limit, to: page * limit - 1 };
 }
 

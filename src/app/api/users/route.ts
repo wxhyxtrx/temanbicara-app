@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/client';
 import { getSessionUser, fail, pageParams, sanitizeSearch } from '@/lib/auth/session';
 import { normalizePhone } from '@/lib/validations/phone';
+import { rejectTakenPhone } from '@/lib/auth/phone-taken';
 import {
   adminCreatePsikologSchema,
   adminCreateRelawanSchema,
@@ -198,7 +199,7 @@ export async function POST(req: Request) {
       return fail(422, 'VALIDATION_ERROR', 'Status akun tidak valid');
     }
 
-    // Validasi ketat berbasis schema Zod per peran (samakan dengan registrasi, password min 8)
+    // Validasi ketat berbasis schema Zod per peran (aturan isian sama dengan registrasi)
     let validatedEmail = '';
     let validatedPassword = '';
     let validatedNoWa = '';
@@ -224,7 +225,7 @@ export async function POST(req: Request) {
 
     if (role === 'psikolog') {
       const parsed = adminCreatePsikologSchema.safeParse({
-        nama_lengkap_gelar: (body.nama_lengkap_gelar || body.fullName || body.nama_lengkap || '').trim(),
+        nama_lengkap_gelar: body.nama_lengkap_gelar || body.fullName || body.nama_lengkap,
         email: body.email ? String(body.email).trim().toLowerCase() : '',
         no_wa: body.no_wa ? String(body.no_wa).trim() : '',
         password: body.password,
@@ -232,7 +233,7 @@ export async function POST(req: Request) {
         dokumen_sipp_str_url: body.dokumen_sipp_str_url ? String(body.dokumen_sipp_str_url).trim() : '',
         spesialisasi: body.spesialisasi,
         tahun_pengalaman: body.tahun_pengalaman !== undefined ? Number(body.tahun_pengalaman) : undefined,
-        tarif_sesi: body.tarif_sesi !== undefined ? Number(body.tarif_sesi) : 0,
+        tarif_sesi: body.tarif_sesi !== undefined ? Number(body.tarif_sesi) : undefined,
       });
 
       if (!parsed.success) {
@@ -247,7 +248,7 @@ export async function POST(req: Request) {
       psikologData = parsed.data;
     } else if (role === 'relawan') {
       const parsed = adminCreateRelawanSchema.safeParse({
-        nama_lengkap: (body.nama_lengkap || body.fullName || '').trim(),
+        nama_lengkap: body.nama_lengkap || body.fullName,
         email: body.email ? String(body.email).trim().toLowerCase() : '',
         no_wa: body.no_wa ? String(body.no_wa).trim() : '',
         password: body.password,
@@ -269,7 +270,7 @@ export async function POST(req: Request) {
       relawanData = parsed.data;
     } else if (role === 'pasien') {
       const parsed = adminCreatePasienSchema.safeParse({
-        nama_lengkap: (body.nama_lengkap || body.fullName || '').trim(),
+        nama_lengkap: body.nama_lengkap || body.fullName,
         email: body.email ? String(body.email).trim().toLowerCase() : '',
         no_wa: body.no_wa ? String(body.no_wa).trim() : '',
         password: body.password,
@@ -287,7 +288,7 @@ export async function POST(req: Request) {
       pasienData = parsed.data;
     } else if (role === 'admin') {
       const parsed = adminCreateAdminSchema.safeParse({
-        nama_lengkap: (body.nama_lengkap || body.fullName || '').trim(),
+        nama_lengkap: body.nama_lengkap || body.fullName,
         email: body.email ? String(body.email).trim().toLowerCase() : '',
         no_wa: body.no_wa ? String(body.no_wa).trim() : '',
         password: body.password,
@@ -315,6 +316,11 @@ export async function POST(req: Request) {
 
     if (existingUser) {
       return fail(409, 'EMAIL_EXISTS', 'Email sudah terdaftar dalam sistem');
+    }
+
+    if (validatedNoWa) {
+      const phoneTaken = await rejectTakenPhone(validatedNoWa);
+      if (phoneTaken) return phoneTaken;
     }
 
     // 2. Buat akun di Supabase Auth

@@ -37,7 +37,8 @@ import type { ApiRole, ApiAccountStatus } from "@/types/user-profile";
 import {
   adminCreatePsikologSchema,
   adminCreateRelawanSchema,
-  phoneRegex,
+  adminCreatePasienSchema,
+  adminCreateAdminSchema,
 } from "@/lib/validations/auth";
 import { cn } from "@/lib/utils";
 
@@ -127,7 +128,7 @@ export function CreateUserModal({
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    markTouched("document");
+    markTouched(role === "psikolog" ? "dokumen_sipp_str_url" : "dokumen_cv_url");
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -150,7 +151,7 @@ export function CreateUserModal({
     const errs: Record<string, string> = {};
 
     if (role === "psikolog") {
-      const numTarif = tarifSesi.trim() === "" ? 0 : Number(tarifSesi);
+      const numTarif = Number(tarifSesi);
       const numPengalaman = tahunPengalaman.trim() === "" ? -1 : Number(tahunPengalaman);
 
       const parsed = adminCreatePsikologSchema.safeParse({
@@ -192,34 +193,14 @@ export function CreateUserModal({
           }
         });
       }
-    } else if (role === "pasien") {
-      if (!fullName.trim() || fullName.trim().length < 2) {
-        errs.fullName = "Nama lengkap minimal 2 karakter";
-      }
-      if (!email.trim() || !email.includes("@")) {
-        errs.email = "Format email tidak valid";
-      }
-      if (!password || password.length < 8) {
-        errs.password = "Password minimal 8 karakter";
-      }
-      if (noWa.trim() && !phoneRegex.test(noWa.trim())) {
-        errs.no_wa = "Format nomor WhatsApp tidak valid (contoh: 08123456789)";
-      }
-    } else if (role === "admin") {
-      if (!fullName.trim() || fullName.trim().length < 2) {
-        errs.fullName = "Nama lengkap minimal 2 karakter";
-      }
-      if (!email.trim() || !email.includes("@")) {
-        errs.email = "Format email tidak valid";
-      }
-      if (!password || password.length < 8) {
-        errs.password = "Password minimal 8 karakter";
-      }
-      if (noWa.trim() && !phoneRegex.test(noWa.trim())) {
-        errs.no_wa = "Format nomor WhatsApp tidak valid (contoh: 08123456789)";
-      }
-      if (!level) {
-        errs.level = "Level akses wajib dipilih";
+    } else {
+      const schema = role === "admin" ? adminCreateAdminSchema : adminCreatePasienSchema;
+      const parsed = schema.safeParse({ nama_lengkap: fullName.trim(), email, no_wa: noWa, password, level });
+      if (!parsed.success) {
+        for (const issue of parsed.error.issues) {
+          const field = issue.path[0] === "nama_lengkap" ? "fullName" : String(issue.path[0]);
+          errs[field] ??= issue.message;
+        }
       }
     }
 
@@ -304,7 +285,7 @@ export function CreateUserModal({
         status,
         level: role === "admin" ? level : undefined,
         nomor_sipp_str: role === "psikolog" ? nomorSipp.trim() || undefined : undefined,
-        tarif_sesi: role === "psikolog" ? (tarifSesi.trim() ? Number(tarifSesi) : 0) : undefined,
+        tarif_sesi: role === "psikolog" ? (Number(tarifSesi)) : undefined,
         tahun_pengalaman: role === "psikolog" && tahunPengalaman ? Number(tahunPengalaman) : undefined,
         spesialisasi: role === "psikolog" && selectedSpecialties.length > 0 ? selectedSpecialties : undefined,
         dokumen_sipp_str_url: role === "psikolog" ? uploadedDocUrl : undefined,
@@ -375,7 +356,7 @@ export function CreateUserModal({
 
             <div className="space-y-1">
               <Label className="text-[11px] text-slate-600 dark:text-slate-300 font-semibold">
-                Password (Min. 8 karakter) <span className="text-rose-500">*</span>
+                Password (8 sampai 72 karakter) <span className="text-rose-500">*</span>
               </Label>
               <PasswordInput
                 placeholder="Min. 8 karakter"
@@ -492,6 +473,7 @@ export function CreateUserModal({
                   <Input
                     type="number"
                     min="0"
+                    max="60"
                     placeholder="Contoh: 3"
                     value={tahunPengalaman}
                     onChange={(e) => setTahunPengalaman(e.target.value)}
@@ -510,7 +492,8 @@ export function CreateUserModal({
                 </Label>
                 <Input
                   type="number"
-                  min="0"
+                  min="10000"
+                  max="5000000"
                   step="10000"
                   placeholder="Contoh: 150000"
                   value={tarifSesi}

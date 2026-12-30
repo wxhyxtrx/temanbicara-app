@@ -30,6 +30,8 @@ import {
   type ConflictingBooking,
 } from "@/services/schedule.client";
 import { EmptyState } from "@/components/shared/molecules/empty-state";
+import { createTimeOffSchema } from "@/lib/validations/schedule";
+import { formIssue } from "@/lib/validations/form-issue";
 
 interface TimeOffManagerProps {
   initialTimeOff: TimeOffItem[];
@@ -142,14 +144,17 @@ export function TimeOffManager({
       endIso = new Date(endMs).toISOString();
     }
 
+    const payload = { start_at: startIso, end_at: endIso, reason: reason.trim() || null };
+    const issue = formIssue(createTimeOffSchema, payload);
+    if (issue) {
+      setFormError(issue);
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
-      const res = await scheduleClient.createTimeOff({
-        start_at: startIso,
-        end_at: endIso,
-        reason: reason.trim() || null,
-      });
+      const res = await scheduleClient.createTimeOff(payload);
 
       if (res.success && res.data) {
         const newItem: TimeOffItem = {
@@ -388,6 +393,7 @@ export function TimeOffManager({
                 id="timeOffDate"
                 type="date"
                 value={date}
+                min={new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10)}
                 onChange={(e) => setDate(e.target.value)}
                 className="h-9 text-xs bg-slate-50/50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 rounded-xl"
                 required

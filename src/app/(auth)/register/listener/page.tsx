@@ -27,6 +27,8 @@ import {
 import { notify } from "@/lib/toast";
 import { authService } from "@/services/auth.service";
 import { usePublicSettings } from "@/hooks/use-public-settings";
+import { registerRelawanSchema } from "@/lib/validations/auth";
+import { formIssue } from "@/lib/validations/form-issue";
 
 const listenerTopicInterests = [
   "Curhat Stres Kuliah & Skripsi",
@@ -86,33 +88,22 @@ export default function ListenerRegistrationPage() {
     e.preventDefault();
     setFormError(null);
 
-    if (!fullName.trim() || fullName.length < 2) {
-      setFormError("Nama lengkap minimal 2 karakter.");
-      notify.warning("Data Belum Lengkap", "Nama lengkap minimal 2 karakter.");
-      return;
-    }
-
-    if (!email.trim() || !email.includes("@")) {
-      setFormError("Format email tidak valid.");
-      notify.warning("Email Tidak Valid", "Format email tidak valid.");
-      return;
-    }
-
-    if (!password || password.length < 8) {
-      setFormError("Kata sandi minimal 8 karakter.");
-      notify.warning("Sandi Terlalu Pendek", "Kata sandi minimal 8 karakter.");
-      return;
-    }
-
-    if (passwordConfirmation !== password) {
-      setFormError("Konfirmasi kata sandi tidak cocok.");
-      notify.warning("Sandi Tidak Cocok", "Konfirmasi kata sandi tidak cocok.");
-      return;
-    }
-
-    if (!pfaBackground.trim()) {
-      setFormError("Latar belakang atau riwayat pelatihan PFA wajib diisi.");
-      notify.warning("Data Kosong", "Latar belakang wajib diisi.");
+    const payload = {
+      nama_lengkap: fullName.trim(),
+      alias_name: alias.trim() || undefined,
+      email: email.trim().toLowerCase(),
+      no_wa: phone,
+      password,
+      password_confirmation: passwordConfirmation,
+      latar_belakang: pfaBackground.trim(),
+      alasan_bergabung: reasonToJoin.trim(),
+      topik_keahlian: selectedTopics,
+    };
+    // Dokumen diperiksa sendiri di bawah karena tautannya baru ada setelah diunggah.
+    const issue = formIssue(registerRelawanSchema, { ...payload, dokumen_cv_url: "-" });
+    if (issue) {
+      setFormError(issue);
+      notify.warning("Periksa Kembali", issue);
       return;
     }
 
@@ -134,12 +125,6 @@ export default function ListenerRegistrationPage() {
       return;
     }
 
-    if (!reasonToJoin.trim() || reasonToJoin.length < 10) {
-      setFormError("Alasan bergabung minimal 10 karakter.");
-      notify.warning("Alasan Kosong", "Alasan bergabung minimal 10 karakter.");
-      return;
-    }
-
     if (!agreeRules) {
       setFormError("Anda wajib menyetujui pakta integritas relawan.");
       notify.warning("Persetujuan Diperlukan", "Setujui pakta integritas untuk melanjutkan.");
@@ -154,29 +139,14 @@ export default function ListenerRegistrationPage() {
         file_name: selectedFile.name,
         file_type: selectedFile.type,
         document_type: "cv",
-        user_email_or_temp_id: email.trim().toLowerCase(),
+        user_email_or_temp_id: payload.email,
       });
 
       // 2. Unggah file binary ke storage
       await authService.uploadBinaryFile(presigned.data.upload_url, selectedFile);
 
-      // 3. Normalisasi nomor kontak
-      let cleanPhone = phone.trim().replace(/[\s-]/g, "");
-      if (cleanPhone.startsWith("+")) cleanPhone = cleanPhone.substring(1);
-      if (cleanPhone.startsWith("8")) cleanPhone = "0" + cleanPhone;
-
-      // 4. Submit registrasi relawan
-      const res = await authService.registerRelawan({
-        nama_lengkap: fullName.trim(),
-        email: email.trim().toLowerCase(),
-        no_wa: cleanPhone,
-        password,
-        password_confirmation: passwordConfirmation,
-        latar_belakang: pfaBackground.trim(),
-        dokumen_cv_url: presigned.data.file_path,
-        alasan_bergabung: reasonToJoin.trim(),
-        topik_keahlian: selectedTopics,
-      });
+      // 3. Submit registrasi relawan
+      const res = await authService.registerRelawan({ ...payload, dokumen_cv_url: presigned.data.file_path });
 
       if (res.success) {
         notify.success("Pendaftaran Terkirim", res.message || "Aplikasi Anda berhasil diajukan.");
@@ -302,6 +272,7 @@ export default function ListenerRegistrationPage() {
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
+                      maxLength={100}
                       placeholder="Contoh: Siti Nurhaliza"
                       className="h-10 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800/60 rounded-xl"
                       disabled={loading}
@@ -315,6 +286,7 @@ export default function ListenerRegistrationPage() {
                     <Input
                       value={alias}
                       onChange={(e) => setAlias(e.target.value)}
+                      maxLength={30}
                       placeholder="Contoh: Kak Siti"
                       className="h-10 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800/60 rounded-xl"
                       disabled={loading}
@@ -358,7 +330,7 @@ export default function ListenerRegistrationPage() {
                       required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Minimal 8 karakter"
+                      placeholder="8 sampai 72 karakter"
                       className="h-10 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800/60 rounded-xl"
                       disabled={loading}
                     />
@@ -396,6 +368,7 @@ export default function ListenerRegistrationPage() {
                       required
                       value={pfaBackground}
                       onChange={(e) => setPfaBackground(e.target.value)}
+                      maxLength={255}
                       placeholder="Contoh: Mahasiswa S1 Psikologi Semester 7 / Sertifikat PFA Kemenkes"
                       className="h-10 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800/60 rounded-xl"
                       disabled={loading}
@@ -411,6 +384,7 @@ export default function ListenerRegistrationPage() {
                       rows={3}
                       value={reasonToJoin}
                       onChange={(e) => setReasonToJoin(e.target.value)}
+                      maxLength={1000}
                       placeholder="Jelaskan motivasi Anda menjadi pendengar suportif bagi sesama..."
                       className="w-full p-2.5 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-pink-500"
                       disabled={loading}

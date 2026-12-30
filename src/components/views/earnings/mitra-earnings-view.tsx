@@ -35,6 +35,8 @@ import {
 import { PageHeader } from "@/components/shared/molecules/page-header";
 import { PageShell } from "@/components/shared/templates/page-shell";
 import { LoadingState } from "@/components/shared/atoms/loading-state";
+import { requestPayoutSchema } from "@/lib/validations/wallet";
+import { formIssue } from "@/lib/validations/form-issue";
 
 interface MitraEarningsViewProps {
   role: "psikolog" | "relawan";
@@ -206,6 +208,13 @@ export function MitraEarningsView({ role, roleTitle }: MitraEarningsViewProps) {
 
   const selectedBankResult = bankName === "Lainnya" ? customBank.trim() : bankName;
 
+  const payoutPayload = {
+    amount_rupiah: amountRupiah,
+    bank_name: selectedBankResult,
+    account_number: accountNumber.trim(),
+    bank_account_name: bankAccountName.trim(),
+  };
+
   const handleOpenConfirm = (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
@@ -224,18 +233,9 @@ export function MitraEarningsView({ role, roleTitle }: MitraEarningsViewProps) {
       return;
     }
 
-    if (!selectedBankResult) {
-      setFormError("Nama bank tujuan pencairan wajib dipilih atau diisi.");
-      return;
-    }
-
-    if (!accountNumber.trim()) {
-      setFormError("Nomor rekening bank tujuan wajib diisi.");
-      return;
-    }
-
-    if (!bankAccountName.trim()) {
-      setFormError("Nama pemilik rekening bank wajib diisi.");
+    const issue = formIssue(requestPayoutSchema, payoutPayload);
+    if (issue) {
+      setFormError(issue);
       return;
     }
 
@@ -247,12 +247,7 @@ export function MitraEarningsView({ role, roleTitle }: MitraEarningsViewProps) {
       setIsSubmitting(true);
       setFormError(null);
 
-      await walletClient.requestPayout({
-        amount_rupiah: amountRupiah,
-        bank_name: selectedBankResult,
-        account_number: accountNumber.trim(),
-        bank_account_name: bankAccountName.trim(),
-      });
+      await walletClient.requestPayout(payoutPayload);
 
       notify.success(
         "Pengajuan Payout Terkirim!",
@@ -542,7 +537,7 @@ export function MitraEarningsView({ role, roleTitle }: MitraEarningsViewProps) {
                     </span>
                     <Input
                       type="number"
-                      step={50000}
+                      step={1}
                       min={minPayout}
                       max={maxPayout}
                       value={amountRupiah || ""}
@@ -597,6 +592,7 @@ export function MitraEarningsView({ role, roleTitle }: MitraEarningsViewProps) {
                       placeholder="Masukkan nama bank (misal: Bank Mega)"
                       value={customBank}
                       onChange={(e) => setCustomBank(e.target.value)}
+                      maxLength={50}
                       className="h-9 text-xs mt-1 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 rounded-xl"
                     />
                   )}
@@ -611,6 +607,8 @@ export function MitraEarningsView({ role, roleTitle }: MitraEarningsViewProps) {
                     placeholder="Contoh: 1234567890"
                     value={accountNumber}
                     onChange={(e) => setAccountNumber(e.target.value)}
+                    inputMode="numeric"
+                    maxLength={20}
                     className="h-10 text-xs sm:text-sm font-mono bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 rounded-xl"
                   />
                 </div>
@@ -626,6 +624,7 @@ export function MitraEarningsView({ role, roleTitle }: MitraEarningsViewProps) {
                     placeholder="Nama lengkap sesuai buku tabungan"
                     value={bankAccountName}
                     onChange={(e) => setBankAccountName(e.target.value.toUpperCase())}
+                    maxLength={150}
                     className="h-10 text-xs sm:text-sm uppercase bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 rounded-xl"
                   />
                   <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-400 space-y-1">

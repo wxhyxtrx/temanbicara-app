@@ -26,7 +26,7 @@ export const rescheduleBookingSchema = z.object({
 
 export const bookingQuerySchema = z.object({
   scope: z.enum(['upcoming', 'history']).optional(),
-  page: z.coerce.number().int().min(1).default(1),
+  page: z.coerce.number().int().min(1).max(1_000_000).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(10),
 });
 
@@ -424,6 +424,13 @@ export const sendSessionMessageSchema = z
           code: z.ZodIssueCode.custom,
           message: 'Path berkas media wajib diisi untuk pesan media',
           path: ['media_path'],
+        });
+      }
+      if (data.kind === 'voice' && !data.duration_seconds) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Durasi rekaman suara minimal 1 detik',
+          path: ['duration_seconds'],
         });
       }
     }

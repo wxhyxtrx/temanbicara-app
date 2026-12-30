@@ -17,6 +17,13 @@ export const supabasePublic =
         },
       });
 
+// PostgREST menjawab 416 saat halaman melewati data terakhir; itu hasil kosong, bukan kesalahan.
+const fetchEmptyPastEnd: typeof fetch = async (input, init) => {
+  const res = await fetch(input, init);
+  if (res.status !== 416 || !res.headers.get('content-range')?.startsWith('*/')) return res;
+  return new Response('[]', { status: 200, headers: res.headers });
+};
+
 // Client admin (Server-side bypass RLS untuk pendaftaran & verifikasi role)
 export const supabaseAdmin =
   typeof window === 'undefined' && supabaseServiceKey
@@ -25,5 +32,6 @@ export const supabaseAdmin =
           autoRefreshToken: false,
           persistSession: false,
         },
+        global: { fetch: fetchEmptyPastEnd },
       })
     : (null as unknown as ReturnType<typeof createClient>);

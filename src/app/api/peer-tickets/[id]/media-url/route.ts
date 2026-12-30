@@ -85,6 +85,7 @@ export async function GET(
       .select('id')
       .eq('ticket_id', id)
       .eq('media_path', mediaPath)
+      .limit(1)
       .maybeSingle();
 
     if (msgError) {
@@ -198,6 +199,7 @@ export async function POST(
         .select('id')
         .eq('ticket_id', id)
         .eq('media_path', mediaPath)
+        .limit(1)
         .maybeSingle();
 
       if (msgError) {

@@ -175,8 +175,8 @@ export function useMitraBankAccountCard() {
         errs.account_number = "Nomor rekening harus berupa 6 sampai 20 digit angka";
       }
 
-      if (!cleanName) {
-        errs.bank_account_name = "Nama pemilik rekening wajib diisi";
+      if (cleanName.length < 2) {
+        errs.bank_account_name = "Nama pemilik rekening minimal 2 karakter";
       } else if (cleanName.length > 150) {
         errs.bank_account_name = "Nama pemilik rekening maksimal 150 karakter";
       }
