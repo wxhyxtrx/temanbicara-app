@@ -11,7 +11,7 @@ const SERVICES = [
   {
     icon: Brain,
     title: "Konsultasi dengan psikolog",
-    description: "Untuk cemas, burnout, atau masalah yang ingin ditangani bersama ahlinya.",
+    description: "Untuk cemas, burnout, atau masalah yang ingin ditangani bersama ahlinya. Izin praktiknya diperiksa admin.",
     facts: [
       ["Durasi", "45 menit, bisa ditambah 10 menit"],
       ["Cara bicara", "Chat, gambar, dan pesan suara"],
