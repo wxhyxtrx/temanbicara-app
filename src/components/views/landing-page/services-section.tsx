@@ -36,22 +36,22 @@ const SERVICES = [
 
 export default function ServicesSection() {
   return (
-    <section id="features" className="scroll-mt-20 bg-white pt-10 pb-16 md:pt-16 md:pb-24 dark:bg-slate-950">
+    <section id="features" className="scroll-mt-20 bg-white pt-10 pb-20 md:pt-16 md:pb-28 lg:pb-36 dark:bg-slate-950">
       <Layouts>
         <Reveal className="md:text-center">
           <h2 className={sectionTitle}>
             Dua cara untuk <span className="text-teal-700 dark:text-teal-400">mulai bercerita</span>
           </h2>
-          <p className="mt-4 text-lg text-slate-600 dark:text-slate-300">Pilih yang kamu butuhkan sekarang, atau coba keduanya.</p>
+          <p className="mt-2 text-lg text-slate-600 dark:text-slate-300">Pilih yang kamu butuhkan sekarang, atau coba keduanya.</p>
         </Reveal>
 
-        <div className="mt-10 grid gap-6 md:mt-14 lg:grid-cols-[1.35fr_1fr] lg:gap-8">
+        <div className="mt-8 grid gap-6 md:mt-10 md:grid-cols-2 lg:grid-cols-[1.35fr_1fr] lg:gap-8">
           {SERVICES.map(({ icon: Icon, title, description, facts, cta, deep }, i) => (
             <Reveal
               key={title}
               delay={i * 80}
               className={cn(
-                "flex flex-col gap-7 rounded-[28px] border-[1.5px] p-6 shadow-sm md:p-10",
+                "flex flex-col gap-7 rounded-[28px] border-[1.5px] p-6 shadow-sm md:p-7 lg:p-10",
                 deep
                   ? "rounded-bl-sm border-transparent bg-gradient-to-br from-teal-800 to-teal-950 dark:border-teal-800/60 dark:from-teal-900 dark:to-teal-950"
                   : "rounded-br-sm border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900"

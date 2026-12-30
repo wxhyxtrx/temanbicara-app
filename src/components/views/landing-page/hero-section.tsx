@@ -29,8 +29,8 @@ export default function HeroSection() {
 
       <Layouts className="relative">
         <div className="flex flex-col gap-14 lg:flex-row lg:items-center lg:gap-14 xl:gap-20">
-          <div className="flex flex-1 flex-col gap-6 lg:gap-8">
-            <h1 className="text-[32px] font-semibold leading-[1.15] tracking-tight sm:text-5xl lg:text-[42px] xl:text-[58px]">
+          <div className="flex flex-1 flex-col gap-6 sm:items-center sm:text-center lg:items-start lg:gap-8 lg:text-left">
+            <h1 className="text-[clamp(26px,8.5vw,32px)] font-semibold leading-[1.15] tracking-tight sm:text-5xl lg:text-[42px] xl:text-[58px]">
               <span className="block">Ruang tenang untuk</span>
               <span className="block">didengar, dipahami,</span>
               <span className="block text-teal-700 dark:text-teal-400">dan pulih kembali</span>
@@ -38,13 +38,13 @@ export default function HeroSection() {
             <p className="max-w-[460px] text-lg leading-relaxed text-slate-600 xl:text-xl xl:leading-relaxed dark:text-slate-300">
               Chat dengan psikolog klinis, atau curhat dulu ke relawan pendengar sebaya.
             </p>
-            <div className="mt-2 flex flex-col items-center gap-2 sm:flex-row sm:gap-7">
-              <Button asChild className={cn(primaryButton, "h-14 px-8 text-lg")}>
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-7">
+              <Button asChild className={cn(primaryButton, "h-14 w-auto px-6 sm:px-8 sm:text-lg")}>
                 <Link href="/register">Mulai Konseling</Link>
               </Button>
               <a
                 href="#cara-kerja"
-                className="inline-flex min-h-11 items-center gap-2 font-bold text-teal-800 underline-offset-4 hover:underline dark:text-teal-300"
+                className="inline-flex min-h-11 items-center gap-1.5 font-bold text-teal-800 underline-offset-4 hover:underline dark:text-teal-300"
               >
                 Lihat cara kerja
                 <ArrowDown size={18} aria-hidden />

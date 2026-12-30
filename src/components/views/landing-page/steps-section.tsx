@@ -13,7 +13,7 @@ const STEPS = [
 
 export default function StepsSection() {
   return (
-    <section id="cara-kerja" className="scroll-mt-20 bg-slate-50 py-16 md:py-20 dark:bg-slate-950">
+    <section id="cara-kerja" className="scroll-mt-20 bg-slate-50 py-20 md:py-28 lg:py-36 dark:bg-slate-950">
       <Layouts>
         <Reveal>
           <h2 className={`${sectionTitle} md:text-center`}>Dari daftar sampai sesi pertama</h2>
