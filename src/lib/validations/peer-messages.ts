@@ -76,6 +76,13 @@ export const sendPeerMessageSchema = z
           path: ['media_path'],
         });
       }
+      if (data.kind === 'voice' && !data.duration_seconds) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Durasi rekaman suara minimal 1 detik',
+          path: ['duration_seconds'],
+        });
+      }
     }
   });
 

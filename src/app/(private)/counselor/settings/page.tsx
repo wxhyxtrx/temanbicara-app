@@ -125,6 +125,12 @@ export default function CounselorSettingsPage() {
       return;
     }
 
+    if (!phone.trim()) {
+      setErrors({ no_wa: "Nomor WhatsApp wajib diisi" });
+      setIsSubmitting(false);
+      return;
+    }
+
     if (sessionRate % 10000 !== 0) {
       setErrors({ tarif_sesi: "Tarif sesi harus kelipatan Rp 10.000" });
       setIsSubmitting(false);
@@ -144,11 +150,9 @@ export default function CounselorSettingsPage() {
       tahun_pengalaman: Number(experienceYears),
       tarif_sesi: Number(sessionRate),
       extension_price_coins: Number(extensionPriceCoins),
+      no_wa: phone,
     };
 
-    if (phone.trim()) {
-      payload.no_wa = phone.trim();
-    }
 
     try {
       const res = await userService.updateMe(payload);
@@ -296,10 +300,10 @@ export default function CounselorSettingsPage() {
                 </div>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-xs text-slate-400">Rp</span>
-                  <Input id="sessionRate" type="number" step={10000} min={50000} max={5000000} value={sessionRate} onChange={(e) => setSessionRate(parseInt(e.target.value, 10) || 0)} className="h-9 text-xs sm:text-sm pl-9 font-mono font-bold bg-slate-50/50 dark:bg-slate-800/60 dark:text-slate-100 border-slate-200 dark:border-slate-700 rounded-xl" required />
+                  <Input id="sessionRate" type="number" step={10000} min={10000} max={5000000} value={sessionRate} onChange={(e) => setSessionRate(parseInt(e.target.value, 10) || 0)} className="h-9 text-xs sm:text-sm pl-9 font-mono font-bold bg-slate-50/50 dark:bg-slate-800/60 dark:text-slate-100 border-slate-200 dark:border-slate-700 rounded-xl" required />
                 </div>
                 <div className="flex items-center justify-between text-[11px] text-slate-500 font-nunito">
-                  <span>Kelipatan Rp 10.000 (Min. Rp 50.000, Maks. Rp 5.000.000)</span>
+                  <span>Kelipatan Rp 10.000 (Min. Rp 10.000, Maks. Rp 5.000.000)</span>
                   <span className="font-semibold text-slate-700 dark:text-slate-300">1 Koin = Rp 10.000</span>
                 </div>
                 {errors.tarif_sesi && <p className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold">{errors.tarif_sesi}</p>}

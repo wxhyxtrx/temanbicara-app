@@ -144,6 +144,10 @@ export class WalletReconcileService {
       throw new WalletHttpError(500, 'SERVER_CONFIG_ERROR', 'Database client belum terinisialisasi');
     }
 
+    if (!/^[\w.-]{1,100}$/.test(orderId)) {
+      throw new WalletHttpError(404, 'ORDER_NOT_FOUND', 'Pesanan top-up tidak ditemukan');
+    }
+
     const { data: initialOrder, error: fetchErr } = await supabaseAdmin
       .from('topup_orders')
       .select('id, order_id, patient_id, coins, amount_rupiah, status, provider_reference, settled_at, created_at, expires_at, snap_redirect_url')

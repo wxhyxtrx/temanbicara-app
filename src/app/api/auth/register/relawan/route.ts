@@ -6,6 +6,7 @@ import { getMaintenanceStatus } from '@/lib/maintenance';
 import { registerRelawanSchema } from '@/lib/validations/auth';
 import { validateMitraDocument } from '@/lib/validations/mitra-documents';
 import { normalizePhone } from '@/lib/validations/phone';
+import { rejectTakenPhone } from '@/lib/auth/phone-taken';
 import {
   checkRateLimit,
   getClientIp,
@@ -34,7 +35,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const parsed = registerRelawanSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -42,7 +43,7 @@ export async function POST(req: Request) {
         {
           success: false,
           error: 'VALIDATION_ERROR',
-          message: 'Validasi form relawan gagal',
+          message: parsed.error.issues[0]?.message || 'Data pendaftaran tidak valid',
           details: parsed.error.flatten().fieldErrors,
         },
         { status: 400 }
@@ -58,6 +59,7 @@ export async function POST(req: Request) {
       dokumen_cv_url,
       alasan_bergabung,
       topik_keahlian,
+      alias_name,
     } = parsed.data;
 
     // 2. Validasi kepemilikan dan integritas dokumen pendaftaran
@@ -97,6 +99,9 @@ export async function POST(req: Request) {
         { status: 409 }
       );
     }
+
+    const phoneTaken = await rejectTakenPhone(no_wa);
+    if (phoneTaken) return phoneTaken;
 
     // 4. Buat akun auth
     const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
@@ -155,7 +160,7 @@ export async function POST(req: Request) {
       dokumen_cv_url,
       alasan_bergabung,
       total_sesi: 0,
-      alias_name: nama_lengkap.split(' ')[0] || 'Relawan',
+      alias_name: alias_name ?? nama_lengkap.split(' ')[0],
       is_available: false,
       topik_keahlian: topik_keahlian ?? [],
     });

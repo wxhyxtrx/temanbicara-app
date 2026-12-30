@@ -8,7 +8,7 @@ import { supabasePublic } from "@/lib/supabase/client";
 import { notify } from "@/lib/toast";
 import { bookingClient } from "@/services/booking.client";
 import { useUserStore } from "@/store/user-store";
-import { formatWibTime } from "@/lib/booking-utils";
+import { formatWibTime, getPatientReplyDeadline } from "@/lib/booking-utils";
 import { useVoiceRecorder } from "@/hooks/use-voice-recorder";
 import { SessionRoomHeader } from "./session-room-header";
 import { SessionComplaintBanner } from "./session-complaint-banner";
@@ -30,6 +30,7 @@ import type {
   SessionMessageView,
 } from "@/types/booking";
 import { LoadingState } from "@/components/shared/atoms/loading-state";
+import { usePublicSettings } from "@/hooks/use-public-settings";
 
 interface SessionRoomViewProps {
   bookingId: string;
@@ -38,6 +39,7 @@ interface SessionRoomViewProps {
 
 export function SessionRoomView({ bookingId, role }: SessionRoomViewProps) {
   const { user: currentUser } = useUserStore();
+  const { settings } = usePublicSettings();
 
   const [booking, setBooking] = useState<PatientBookingView | PsikologBookingView | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -468,9 +470,14 @@ export function SessionRoomView({ bookingId, role }: SessionRoomViewProps) {
   const handleEndSession = async () => {
     try {
       setIsEndingSession(true);
-      await bookingClient.endSession(bookingId);
+      const res = await bookingClient.endSession(bookingId);
       setEndSessionModalOpen(false);
-      notify.success("Sesi Selesai", "Sesi konseling berhasil diakhiri.");
+      notify.success(
+        "Sesi Selesai",
+        res.data.status === "no_show"
+          ? "Sesi ditutup dan dicatat sebagai pasien tidak hadir."
+          : "Sesi konseling berhasil diakhiri."
+      );
       fetchBooking();
     } catch (err: unknown) {
       notify.error("Gagal Mengakhiri Sesi", err instanceof Error ? err.message : "Kesalahan sistem.");
@@ -535,6 +542,11 @@ export function SessionRoomView({ bookingId, role }: SessionRoomViewProps) {
       ? booking.patient_display_name || "Pasien Anonim"
       : patientBooking?.psikolog?.nama_lengkap_gelar || "Psikolog Klinis";
 
+  const replyDeadline =
+    patientBooking && booking.status === "in_progress" && !messages.some((m) => m.is_mine)
+      ? getPatientReplyDeadline(patientBooking, settings.patient_noshow.minutes)
+      : null;
+
   const hasOpenCrisisAlert = Boolean((booking as PatientBookingView)?.has_open_crisis_alert);
 
   return (
@@ -561,6 +573,19 @@ export function SessionRoomView({ bookingId, role }: SessionRoomViewProps) {
         insufficientCoinsError={insufficientCoinsError}
         onDismissCoinsError={() => setInsufficientCoinsError(null)}
       />
+
+      {replyDeadline && (
+        <div
+          role="status"
+          className="shrink-0 bg-amber-50 dark:bg-amber-950/80 border-b border-amber-300 dark:border-amber-800 px-4 py-2.5 flex items-start gap-2 text-xs text-amber-900 dark:text-amber-200"
+        >
+          <AlertCircle size={16} className="text-amber-600 shrink-0" />
+          <span>
+            <strong>Psikolog sudah menyapa.</strong> Kirim pesan sebelum pukul {formatWibTime(replyDeadline)}. Lewat dari
+            itu, sesi ditutup sebagai tidak hadir dan koin tidak kembali.
+          </span>
+        </div>
+      )}
 
       <div className="relative flex-1 min-h-0 flex overflow-hidden">
         {/* Kolom Chat */}

@@ -76,6 +76,7 @@ export async function GET(
       .select('id')
       .eq('booking_id', id)
       .eq('media_path', mediaPath)
+      .limit(1)
       .maybeSingle();
 
     if (matchError) {
@@ -193,6 +194,7 @@ export async function POST(
         .select('id')
         .eq('booking_id', id)
         .eq('media_path', rawCandidatePath)
+        .limit(1)
         .maybeSingle();
 
       if (matchError) {

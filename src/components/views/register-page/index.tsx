@@ -29,6 +29,8 @@ import { useUserStore } from "@/store/user-store";
 import { notify } from "@/lib/toast";
 import { authService } from "@/services/auth.service";
 import { supabasePublic } from "@/lib/supabase/client";
+import { registerPasienSchema } from "@/lib/validations/auth";
+import { formIssue } from "@/lib/validations/form-issue";
 
 const issueTopics = [
   "Kecemasan & Overthinking",
@@ -90,30 +92,29 @@ export default function Register() {
     );
   };
 
+  const payload = {
+    nama_lengkap: fullName.trim(),
+    nama_panggilan: alias.trim() || undefined,
+    kontak_darurat_nama: emergencyName.trim(),
+    kontak_darurat_wa: emergencyPhone,
+    email: email.trim().toLowerCase(),
+    no_wa: phone,
+    password,
+    password_confirmation: confirmPassword,
+  };
+
+  const showStepError = (message: string) => {
+    setStepError(message);
+    notify.warning("Periksa Kembali", message);
+  };
+
   const handleStep1Next = (e: React.FormEvent) => {
     e.preventDefault();
     setStepError(null);
 
-    if (!fullName.trim() || fullName.length < 2) {
-      setStepError("Nama lengkap minimal 2 karakter.");
-      notify.warning("Data Belum Lengkap", "Nama lengkap minimal 2 karakter.");
-      return;
-    }
-    if (!email.trim() || !email.includes("@")) {
-      setStepError("Format email tidak valid (contoh: nama@email.com).");
-      notify.warning("Email Tidak Valid", "Format email tidak valid (contoh: nama@email.com).");
-      return;
-    }
-    if (!password || password.length < 8) {
-      setStepError("Kata sandi minimal 8 karakter demi keamanan.");
-      notify.warning("Kata Sandi Terlalu Pendek", "Kata sandi minimal 8 karakter.");
-      return;
-    }
-    if (confirmPassword !== password) {
-      setStepError("Konfirmasi kata sandi tidak cocok.");
-      notify.warning("Sandi Tidak Cocok", "Konfirmasi kata sandi tidak cocok.");
-      return;
-    }
+    const issue = formIssue(registerPasienSchema, payload, ["nama_lengkap", "nama_panggilan", "email", "password"]);
+    if (issue) return showStepError(issue);
+    if (confirmPassword !== password) return showStepError("Konfirmasi kata sandi tidak cocok.");
 
     setStep(2);
   };
@@ -122,23 +123,8 @@ export default function Register() {
     e.preventDefault();
     setStepError(null);
 
-    const cleanPhone = phone.trim().replace(/[\s-]/g, "");
-    if (!cleanPhone) {
-      setStepError("Nomor WhatsApp wajib diisi.");
-      notify.warning("Nomor WhatsApp Kosong", "Nomor WhatsApp wajib diisi.");
-      return;
-    }
-
-    if (!emergencyName.trim() || emergencyName.trim().length < 2) {
-      setStepError("Nama kontak darurat minimal 2 karakter.");
-      notify.warning("Kontak Darurat Tidak Valid", "Nama kontak darurat minimal 2 karakter.");
-      return;
-    }
-    if (!emergencyPhone.trim() || emergencyPhone.length < 8) {
-      setStepError("Nomor telepon kontak darurat tidak valid.");
-      notify.warning("Nomor Darurat Tidak Valid", "Nomor telepon kontak darurat tidak valid.");
-      return;
-    }
+    const issue = formIssue(registerPasienSchema, payload, ["no_wa", "kontak_darurat_nama", "kontak_darurat_wa"]);
+    if (issue) return showStepError(issue);
     if (selectedTopics.length === 0) {
       setStepError("Pilih minimal satu fokus kebutuhan konseling.");
       notify.warning("Fokus Belum Dipilih", "Pilih minimal satu fokus kebutuhan konseling.");
@@ -161,24 +147,7 @@ export default function Register() {
     setLoading(true);
 
     try {
-      let cleanPhone = phone.trim().replace(/[\s-]/g, "");
-      if (cleanPhone.startsWith("+")) cleanPhone = cleanPhone.substring(1);
-      if (cleanPhone.startsWith("8")) cleanPhone = "0" + cleanPhone;
-
-      let cleanEmergencyPhone = emergencyPhone.trim().replace(/[\s-]/g, "");
-      if (cleanEmergencyPhone.startsWith("+")) cleanEmergencyPhone = cleanEmergencyPhone.substring(1);
-      if (cleanEmergencyPhone.startsWith("8")) cleanEmergencyPhone = "0" + cleanEmergencyPhone;
-
-      const res = await authService.registerPasien({
-        nama_lengkap: fullName.trim(),
-        nama_panggilan: alias.trim() || undefined,
-        kontak_darurat_nama: emergencyName.trim(),
-        kontak_darurat_wa: cleanEmergencyPhone,
-        email: email.trim().toLowerCase(),
-        no_wa: cleanPhone,
-        password,
-        password_confirmation: confirmPassword || password,
-      });
+      const res = await authService.registerPasien(payload);
 
       if (res.success) {
         notify.success("Pendaftaran Berhasil!", res.message || "Akun pasien berhasil dibuat. Silakan masuk.");
@@ -307,6 +276,7 @@ export default function Register() {
                 placeholder="Contoh: Ahmad Fauzi"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
+                maxLength={100}
                 className="h-11 bg-slate-50/50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-slate-100"
                 disabled={loading}
               />
@@ -322,6 +292,7 @@ export default function Register() {
                 placeholder="Contoh: Fauzi / Sahabat Teduh"
                 value={alias}
                 onChange={(e) => setAlias(e.target.value)}
+                maxLength={30}
                 className="h-11 bg-slate-50/50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-slate-100"
                 disabled={loading}
               />
@@ -349,7 +320,7 @@ export default function Register() {
                 Kata Sandi Akun
               </label>
               <PasswordInput
-                placeholder="Minimal 8 karakter"
+                placeholder="8 sampai 72 karakter"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="h-11 bg-slate-50/50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-slate-100"
@@ -439,6 +410,7 @@ export default function Register() {
                   placeholder="Contoh: Ibu Ratna (Keluarga)"
                   value={emergencyName}
                   onChange={(e) => setEmergencyName(e.target.value)}
+                  maxLength={100}
                   className="h-11 bg-slate-50/50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-slate-100"
                 />
               </div>

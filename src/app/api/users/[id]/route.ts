@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/client';
 import { getSessionUser, fail, displayName } from '@/lib/auth/session';
 import { normalizePhone } from '@/lib/validations/phone';
+import { adminUpdateUserSchema } from '@/lib/validations/user';
+import { rejectTakenPhone } from '@/lib/auth/phone-taken';
 import { revokeUserSessions } from '@/lib/auth/revoke-sessions';
 import { logActivity } from '@/lib/activity-log';
 import { buildAccountStatusNotification } from '@/lib/email/user-notify';
@@ -296,15 +298,25 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       return fail(400, 'VALIDATION_ERROR', 'Status akun yang diminta tidak valid');
     }
 
+    const parsed = adminUpdateUserSchema.safeParse(body);
+    if (!parsed.success) {
+      return fail(422, 'VALIDATION_ERROR', parsed.error.issues[0]?.message || 'Data pengguna tidak valid');
+    }
+    // Setiap peran punya tabel profil sendiri; mengganti peran di sini membuat akun tanpa profil.
+    if (body.role && body.role !== targetUser.role) {
+      return fail(422, 'ROLE_CHANGE_NOT_ALLOWED', 'Peran akun tidak dapat diubah. Buat akun baru dengan peran yang sesuai.');
+    }
+    if (parsed.data.no_wa) {
+      const phoneTaken = await rejectTakenPhone(parsed.data.no_wa, id);
+      if (phoneTaken) return phoneTaken;
+    }
+
     // 4. Update tabel induk public.users
     const userUpdates: Record<string, unknown> = {
       updated_at: new Date().toISOString(),
     };
     if (body.status) userUpdates.status = body.status;
-    if (body.no_wa !== undefined) userUpdates.no_wa = body.no_wa ? normalizePhone(String(body.no_wa)) : null;
-    if (body.role && ['pasien', 'relawan', 'psikolog', 'admin'].includes(body.role)) {
-      userUpdates.role = body.role;
-    }
+    if (body.no_wa !== undefined) userUpdates.no_wa = parsed.data.no_wa ? normalizePhone(parsed.data.no_wa) : null;
 
     const { error: updateUserError } = await supabaseAdmin
       .from('users')
@@ -318,14 +330,18 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
     // 5. Update profil anak jika ada perubahan nama atau catatan penolakan
     const profileTable = PROFILE_TABLE[targetUser.role as keyof typeof PROFILE_TABLE];
-    const newName = (body.fullName || body.nama_lengkap || '').trim();
+    const newName = parsed.data.fullName ?? parsed.data.nama_lengkap;
 
     if (profileTable && newName) {
       const nameCol = targetUser.role === 'psikolog' ? 'nama_lengkap_gelar' : 'nama_lengkap';
-      await supabaseAdmin
+      const { error: nameError } = await supabaseAdmin
         .from(profileTable)
         .update({ [nameCol]: newName })
         .eq('user_id', id);
+      if (nameError) {
+        console.error('[USERS_PATCH_PROFILE_ERROR]:', nameError);
+        return fail(500, 'UPDATE_FAILED', 'Gagal memperbarui nama pengguna');
+      }
     }
 
     // Khusus psikolog: jika status diubah ke active -> set verified_at; jika rejected -> set rejection_reason
@@ -363,7 +379,6 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       metadata: {
         target_role: targetUser.role,
         ...(statusChanged ? { from_status: targetUser.status, to_status: String(body.status) } : {}),
-        ...(userUpdates.role && userUpdates.role !== targetUser.role ? { to_role: String(userUpdates.role) } : {}),
         fields: Object.keys(userUpdates).filter((k) => k !== 'updated_at').join(',') || 'profile',
       },
     });

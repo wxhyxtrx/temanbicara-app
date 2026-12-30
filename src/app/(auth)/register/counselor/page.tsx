@@ -24,6 +24,8 @@ import {
 import { notify } from "@/lib/toast";
 import { authService } from "@/services/auth.service";
 import { usePublicSettings } from "@/hooks/use-public-settings";
+import { registerPsikologSchema } from "@/lib/validations/auth";
+import { formIssue } from "@/lib/validations/form-issue";
 
 const specialtyOptions = [
   "Kecemasan & Panic Attack",
@@ -100,33 +102,22 @@ export default function CounselorRegistrationPage() {
     e.preventDefault();
     setFormError(null);
 
-    if (!fullName.trim() || fullName.length < 3) {
-      setFormError("Nama lengkap beserta gelar wajib diisi.");
-      notify.warning("Data Belum Lengkap", "Nama dan gelar wajib diisi.");
-      return;
-    }
-
-    if (!email.trim() || !email.includes("@")) {
-      setFormError("Format email tidak valid.");
-      notify.warning("Email Tidak Valid", "Format email tidak valid.");
-      return;
-    }
-
-    if (!password || password.length < 8) {
-      setFormError("Kata sandi minimal 8 karakter.");
-      notify.warning("Sandi Terlalu Pendek", "Kata sandi minimal 8 karakter.");
-      return;
-    }
-
-    if (passwordConfirmation !== password) {
-      setFormError("Konfirmasi kata sandi tidak cocok.");
-      notify.warning("Sandi Tidak Cocok", "Konfirmasi kata sandi tidak cocok.");
-      return;
-    }
-
-    if (!strNumber.trim() || strNumber.length < 5) {
-      setFormError("Nomor SIPP / STR wajib diisi.");
-      notify.warning("Kredensial Belum Diisi", "Nomor SIPP/STR wajib diisi.");
+    const payload = {
+      nama_lengkap_gelar: fullName.trim(),
+      email: email.trim().toLowerCase(),
+      no_wa: phone,
+      password,
+      password_confirmation: passwordConfirmation,
+      nomor_sipp_str: strNumber.trim(),
+      spesialisasi: selectedSpecialties,
+      tahun_pengalaman: Number(experienceYears),
+      tarif_sesi: Number(sessionRate),
+    };
+    // Dokumen diperiksa sendiri di bawah karena tautannya baru ada setelah diunggah.
+    const issue = formIssue(registerPsikologSchema, { ...payload, dokumen_sipp_str_url: "-" });
+    if (issue) {
+      setFormError(issue);
+      notify.warning("Periksa Kembali", issue);
       return;
     }
 
@@ -148,12 +139,6 @@ export default function CounselorRegistrationPage() {
       return;
     }
 
-    if (selectedSpecialties.length === 0) {
-      setFormError("Pilih minimal 1 bidang spesialisasi klinis.");
-      notify.warning("Spesialisasi Kosong", "Pilih minimal 1 spesialisasi.");
-      return;
-    }
-
     if (!agreeCodeOfEthics) {
       setFormError("Anda wajib menyetujui komitmen kode etik psikologi.");
       notify.warning("Persetujuan Diperlukan", "Setujui kode etik untuk melanjutkan.");
@@ -168,30 +153,14 @@ export default function CounselorRegistrationPage() {
         file_name: selectedFile.name,
         file_type: selectedFile.type,
         document_type: "sipp_str",
-        user_email_or_temp_id: email.trim().toLowerCase(),
+        user_email_or_temp_id: payload.email,
       });
 
       // 2. Binary Upload
       await authService.uploadBinaryFile(presigned.data.upload_url, selectedFile);
 
-      // 3. Normalisasi telepon
-      let cleanPhone = phone.trim().replace(/[\s-]/g, "");
-      if (cleanPhone.startsWith("+")) cleanPhone = cleanPhone.substring(1);
-      if (cleanPhone.startsWith("8")) cleanPhone = "0" + cleanPhone;
-
-      // 4. Submit registrasi psikolog
-      const res = await authService.registerPsikolog({
-        nama_lengkap_gelar: fullName.trim(),
-        email: email.trim().toLowerCase(),
-        no_wa: cleanPhone,
-        password,
-        password_confirmation: passwordConfirmation,
-        nomor_sipp_str: strNumber.trim(),
-        dokumen_sipp_str_url: presigned.data.file_path,
-        spesialisasi: selectedSpecialties,
-        tahun_pengalaman: parseInt(experienceYears, 10) || 0,
-        tarif_sesi: parseFloat(sessionRate) || 0,
-      });
+      // 3. Submit registrasi psikolog
+      const res = await authService.registerPsikolog({ ...payload, dokumen_sipp_str_url: presigned.data.file_path });
 
       if (res.success) {
         notify.success("Pendaftaran Terkirim", res.message || "Aplikasi kemitraan Anda berhasil diajukan.");
@@ -317,6 +286,7 @@ export default function CounselorRegistrationPage() {
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
+                      maxLength={150}
                       placeholder="Contoh: Dr. Nadia Wijaya, M.Psi., Psikolog"
                       className="h-10 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800/60 rounded-xl"
                       disabled={loading}
@@ -360,6 +330,7 @@ export default function CounselorRegistrationPage() {
                       required
                       type="number"
                       min="0"
+                      max="60"
                       value={experienceYears}
                       onChange={(e) => setExperienceYears(e.target.value)}
                       placeholder="Contoh: 5"
@@ -376,7 +347,7 @@ export default function CounselorRegistrationPage() {
                       required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Minimal 8 karakter"
+                      placeholder="8 sampai 72 karakter"
                       className="h-10 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800/60 rounded-xl"
                       disabled={loading}
                     />
@@ -414,6 +385,7 @@ export default function CounselorRegistrationPage() {
                       required
                       value={strNumber}
                       onChange={(e) => setStrNumber(e.target.value)}
+                      maxLength={100}
                       placeholder="Contoh: 19876543-2023-STR"
                       className="h-10 text-xs sm:text-sm font-mono bg-slate-50 dark:bg-slate-800/60 rounded-xl"
                       disabled={loading}
@@ -426,7 +398,10 @@ export default function CounselorRegistrationPage() {
                     </label>
                     <Input
                       type="number"
-                      min="0"
+                      required
+                      min="10000"
+                      max="5000000"
+                      step="10000"
                       value={sessionRate}
                       onChange={(e) => setSessionRate(e.target.value)}
                       placeholder="150000"

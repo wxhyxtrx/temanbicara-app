@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -74,6 +74,9 @@ export default function PatientSettingsPage() {
           setKontakDaruratNama(p?.kontak_darurat_nama || "");
           setKontakDaruratWa(p?.kontak_darurat_wa || "");
           setIsAnonymousDefault(Boolean(p?.is_anonim_default));
+          savedContacts.current = new Set(
+            [u.no_wa && "no_wa", p?.kontak_darurat_nama && "kontak_darurat_nama", p?.kontak_darurat_wa && "kontak_darurat_wa"].filter(Boolean) as string[]
+          );
         }
       } catch (err) {
         console.error("Gagal memuat profil pasien dari API:", err);
@@ -88,6 +91,8 @@ export default function PatientSettingsPage() {
       isSubscribed = false;
     };
   }, []);
+
+  const savedContacts = useRef(new Set<string>());
 
   const handleFullNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
@@ -108,14 +113,10 @@ export default function PatientSettingsPage() {
       is_anonim_default: isAnonymousDefault,
     };
 
-    if (phone.trim()) {
-      payload.no_wa = phone.trim();
-    }
-    if (kontakDaruratNama.trim()) {
-      payload.kontak_darurat_nama = kontakDaruratNama.trim();
-    }
-    if (kontakDaruratWa.trim()) {
-      payload.kontak_darurat_wa = kontakDaruratWa.trim();
+    // Isian yang belum pernah terisi (mis. akun Google) boleh kosong; yang sudah tersimpan tidak bisa dihapus.
+    const contacts = { no_wa: phone, kontak_darurat_nama: kontakDaruratNama.trim(), kontak_darurat_wa: kontakDaruratWa };
+    for (const key of ["no_wa", "kontak_darurat_nama", "kontak_darurat_wa"] as const) {
+      if (contacts[key] || savedContacts.current.has(key)) payload[key] = contacts[key];
     }
 
     try {
@@ -332,6 +333,7 @@ export default function PatientSettingsPage() {
                       id="fullName"
                       value={fullName}
                       onChange={handleFullNameChange}
+                      maxLength={100}
                       required
                       placeholder="Masukkan nama lengkap"
                       className="h-9 text-xs sm:text-sm bg-slate-50/50 dark:bg-slate-800/60 dark:text-slate-100 border-slate-200 dark:border-slate-700 rounded-xl focus-visible:ring-teal-600"
@@ -350,6 +352,7 @@ export default function PatientSettingsPage() {
                       id="alias"
                       value={alias}
                       onChange={(e) => setAlias(e.target.value)}
+                      maxLength={30}
                       placeholder="Contoh: Wahyu"
                       className="h-9 text-xs sm:text-sm bg-slate-50/50 dark:bg-slate-800/60 dark:text-slate-100 border-slate-200 dark:border-slate-700 rounded-xl focus-visible:ring-teal-600"
                     />
@@ -403,6 +406,7 @@ export default function PatientSettingsPage() {
                       placeholder="Contoh: Sarah (Pasangan / Keluarga)"
                       value={kontakDaruratNama}
                       onChange={(e) => setKontakDaruratNama(e.target.value)}
+                      maxLength={100}
                       className="h-9 text-xs sm:text-sm bg-slate-50/50 dark:bg-slate-800/60 dark:text-slate-100 border-slate-200 dark:border-slate-700 rounded-xl focus-visible:ring-teal-600"
                     />
                     {errors.kontak_darurat_nama && (

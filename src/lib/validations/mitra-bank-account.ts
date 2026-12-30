@@ -12,7 +12,7 @@ export const saveMitraBankAccountSchema = z.object({
   bank_account_name: z
     .string()
     .trim()
-    .min(1, 'Nama pemilik rekening wajib diisi')
+    .min(2, 'Nama pemilik rekening minimal 2 karakter')
     .max(150, 'Nama pemilik rekening maksimal 150 karakter'),
 });
 

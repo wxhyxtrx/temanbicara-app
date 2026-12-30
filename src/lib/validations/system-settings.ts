@@ -78,7 +78,7 @@ export const refundPolicySchema = z
     },
     { message: 'Aturan refund wajib diurutkan menurun berdasarkan min_minutes_before' }
   )
-  .refine((arr) => arr[arr.length - 1].min_minutes_before === 0, {
+  .refine((arr) => arr.at(-1)?.min_minutes_before === 0, {
     message: 'Entri terakhir refund policy wajib memiliki min_minutes_before = 0',
   });
 

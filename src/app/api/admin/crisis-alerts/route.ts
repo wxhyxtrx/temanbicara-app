@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/client';
-import { fail, getSessionUser } from '@/lib/auth/session';
+import { fail, getSessionUser, pageParams } from '@/lib/auth/session';
 import type { AdminCrisisAlertsResponse, CrisisAlertItem, CrisisAlertStatus } from '@/types/crisis';
 
 const VALID_STATUSES = ['all', 'new', 'handled', 'false_alarm'] as const;
@@ -39,9 +39,9 @@ export async function GET(req: Request) {
     }
 
     // 2. Paginasi: limit maksimal 50
-    const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
-    const rawLimit = Number(url.searchParams.get('limit')) || 20;
-    const limit = Math.min(50, Math.max(1, rawLimit));
+    const params = pageParams(url, 20);
+    const page = params.page;
+    const limit = Math.min(50, params.limit);
     const from = (page - 1) * limit;
     const to = page * limit - 1;
 

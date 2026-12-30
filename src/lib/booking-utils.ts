@@ -227,6 +227,19 @@ export function formatWibTime(isoString: string): string {
   return `${hour}:${minute} WIB`;
 }
 
+/**
+ * Batas pasien membalas sebelum dicap tidak hadir: dihitung dari jam mulai, atau dari sapaan
+ * psikolog bila ia menyapa setelah jam mulai. Harus sama dengan session_tick() di database.
+ */
+export function getPatientReplyDeadline(
+  booking: { start_at: string; psikolog_first_msg_at: string | null; patient_first_msg_at: string | null },
+  noshowMinutes: number
+): string | null {
+  if (!booking.psikolog_first_msg_at || booking.patient_first_msg_at) return null;
+  const from = Math.max(Date.parse(booking.start_at), Date.parse(booking.psikolog_first_msg_at));
+  return new Date(from + noshowMinutes * 60_000).toISOString();
+}
+
 export function formatWibDateShort(dateStrOrIso: string): string {
   const d = new Date(dateStrOrIso.includes('T') ? dateStrOrIso : `${dateStrOrIso}T00:00:00+07:00`);
   return new Intl.DateTimeFormat('id-ID', {

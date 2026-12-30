@@ -119,11 +119,9 @@ export default function ListenerSettingsPage() {
     const payload: UpdateMeRelawanPayload = {
       alias_name: aliasName.trim(),
       topik_keahlian: topics,
+      no_wa: phone,
     };
 
-    if (phone.trim()) {
-      payload.no_wa = phone.trim();
-    }
 
     try {
       const res = await userService.updateMe(payload);
@@ -230,7 +228,7 @@ export default function ListenerSettingsPage() {
               {/* Nama Samaran / Alias */}
               <div className="space-y-1.5 md:col-span-2">
                 <Label htmlFor="listenerAlias" className="text-xs font-semibold text-slate-700 dark:text-slate-300">Nama Panggilan / Alias Pendengar di Chat (Tampil ke Teman Bicara)</Label>
-                <Input id="listenerAlias" value={aliasName} onChange={(e) => setAliasName(e.target.value)} placeholder="Contoh: Sahabat Dewi" className="h-9 text-xs sm:text-sm bg-slate-50/50 dark:bg-slate-800/60 dark:text-slate-100 border-slate-200 dark:border-slate-700 rounded-xl" required />
+                <Input id="listenerAlias" value={aliasName} onChange={(e) => setAliasName(e.target.value)} placeholder="Contoh: Sahabat Dewi" maxLength={30} className="h-9 text-xs sm:text-sm bg-slate-50/50 dark:bg-slate-800/60 dark:text-slate-100 border-slate-200 dark:border-slate-700 rounded-xl" required />
                 {errors.alias_name && <p className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold">{errors.alias_name}</p>}
               </div>
             </div>

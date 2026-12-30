@@ -6,6 +6,8 @@ import {
 } from '@/lib/validations/schedule';
 import { updateMePsikologSchema } from '@/lib/validations/user';
 
+const BESOK = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+
 // 1. scheduleSlotSchema
 assert.equal(
   scheduleSlotSchema.safeParse({ weekday: 1, start_hour: 9, end_hour: 12 }).success,
@@ -85,8 +87,8 @@ assert.equal(
 // 3. createTimeOffSchema
 assert.equal(
   createTimeOffSchema.safeParse({
-    start_at: '2026-10-20T08:00:00+07:00',
-    end_at: '2026-10-20T17:00:00+07:00',
+    start_at: `${BESOK}T08:00:00+07:00`,
+    end_at: `${BESOK}T17:00:00+07:00`,
     reason: 'Cuti',
   }).success,
   true,
@@ -94,8 +96,8 @@ assert.equal(
 );
 assert.equal(
   createTimeOffSchema.safeParse({
-    start_at: '2026-10-20T17:00:00+07:00',
-    end_at: '2026-10-20T08:00:00+07:00',
+    start_at: `${BESOK}T17:00:00+07:00`,
+    end_at: `${BESOK}T08:00:00+07:00`,
   }).success,
   false,
   'end_at <= start_at must fail'

@@ -4,6 +4,7 @@ import { supabaseAdmin } from '@/lib/supabase/client';
 import { getSessionUser, getRoleProfile, displayName, fail } from '@/lib/auth/session';
 import { ROLE_UPDATE_SCHEMAS } from '@/lib/validations/user';
 import { normalizePhone } from '@/lib/validations/phone';
+import { rejectTakenPhone } from '@/lib/auth/phone-taken';
 import { SystemSettingsService } from '@/services/system-settings.service';
 import type { UserEntity } from '@/types/database';
 
@@ -67,40 +68,7 @@ export async function PATCH(req: Request) {
       return fail(422, 'VALIDATION_ERROR', 'Tidak ada data yang diperbarui');
     }
 
-    // 4. Update no_wa pada tabel users (jika disertakan)
-    if (validatedData.no_wa !== undefined) {
-      const cleanNoWa = normalizePhone(String(validatedData.no_wa));
-
-      // Cek bentrok unik nomor WhatsApp dengan akun lain
-      const { data: existingPhoneUser } = await supabaseAdmin
-        .from('users')
-        .select('id')
-        .eq('no_wa', cleanNoWa)
-        .neq('id', session.user.id)
-        .maybeSingle();
-
-      if (existingPhoneUser) {
-        return fail(409, 'PHONE_ALREADY_EXISTS', 'Nomor WhatsApp sudah digunakan oleh pengguna lain');
-      }
-
-      const { error: userUpdateError } = await supabaseAdmin
-        .from('users')
-        .update({
-          no_wa: cleanNoWa,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', session.user.id);
-
-      if (userUpdateError) {
-        console.error('[USERS_ME_UPDATE_PHONE_ERROR]:', userUpdateError);
-        if (userUpdateError.code === '23505' || userUpdateError.message?.toLowerCase().includes('unique')) {
-          return fail(409, 'PHONE_ALREADY_EXISTS', 'Nomor WhatsApp sudah digunakan oleh pengguna lain');
-        }
-        return fail(500, 'USER_UPDATE_FAILED', 'Gagal memperbarui data pengguna');
-      }
-    }
-
-    // 5. Update tabel profil spesifik per role
+    // 4. Siapkan perubahan tabel profil per role
     const profileUpdates: Record<string, unknown> = {};
 
     if (userRole === 'pasien') {
@@ -163,6 +131,30 @@ export async function PATCH(req: Request) {
       }
     }
     // admin: tidak ada field di tabel profil
+
+    // 5. Update no_wa pada tabel users, setelah seluruh isian lolos pemeriksaan
+    if (validatedData.no_wa !== undefined) {
+      const cleanNoWa = normalizePhone(String(validatedData.no_wa));
+
+      const phoneTaken = await rejectTakenPhone(cleanNoWa, session.user.id);
+      if (phoneTaken) return phoneTaken;
+
+      const { error: userUpdateError } = await supabaseAdmin
+        .from('users')
+        .update({
+          no_wa: cleanNoWa,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', session.user.id);
+
+      if (userUpdateError) {
+        console.error('[USERS_ME_UPDATE_PHONE_ERROR]:', userUpdateError);
+        if (userUpdateError.code === '23505' || userUpdateError.message?.toLowerCase().includes('unique')) {
+          return fail(409, 'PHONE_ALREADY_EXISTS', 'Nomor WhatsApp sudah digunakan oleh pengguna lain');
+        }
+        return fail(500, 'USER_UPDATE_FAILED', 'Gagal memperbarui data pengguna');
+      }
+    }
 
     if (Object.keys(profileUpdates).length > 0) {
       profileUpdates.updated_at = new Date().toISOString();

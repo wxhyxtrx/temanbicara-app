@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   calculateEstimatedRefund,
+  getPatientReplyDeadline,
   checkRescheduleEligibility,
   isBookingRoomActive,
   tarifToCoins,
@@ -15,6 +16,22 @@ beforeEach(() => {
   vi.setSystemTime(NOW);
 });
 afterEach(() => vi.useRealTimers());
+
+describe('getPatientReplyDeadline', () => {
+  const b = (sapa: number | null, balas: number | null = null) => ({
+    start_at: inMin(0),
+    psikolog_first_msg_at: sapa === null ? null : inMin(sapa),
+    patient_first_msg_at: balas === null ? null : inMin(balas),
+  });
+  it('sapaan lebih awal tidak memajukan batas, sapaan terlambat memundurkannya', () => {
+    expect(getPatientReplyDeadline(b(-10), 30)).toBe(inMin(30));
+    expect(getPatientReplyDeadline(b(9), 30)).toBe(inMin(39));
+  });
+  it('tidak ada batas bila psikolog belum menyapa atau pasien sudah membalas', () => {
+    expect(getPatientReplyDeadline(b(null), 30)).toBeNull();
+    expect(getPatientReplyDeadline(b(-10, 5), 30)).toBeNull();
+  });
+});
 
 describe('tarifToCoins (1 koin = Rp10.000)', () => {
   it('konversi dan pembulatan', () => {

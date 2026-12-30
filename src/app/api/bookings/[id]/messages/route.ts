@@ -264,6 +264,13 @@ export async function POST(
       }
     }
 
+    if (parsed.data.media_path) {
+      const { data: uploaded } = await supabaseAdmin.storage.from('session-media').exists(parsed.data.media_path);
+      if (!uploaded) {
+        return fail(409, 'MEDIA_NOT_UPLOADED', 'Berkas belum selesai diunggah. Silakan kirim ulang.');
+      }
+    }
+
     // Simpan pesan ke tabel session_messages (service role bypass RLS INSERT)
     const { data: newMsg, error: insertError } = await supabaseAdmin
       .from('session_messages')

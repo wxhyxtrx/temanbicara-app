@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { saveMitraBankAccountSchema } from '@/lib/validations/mitra-bank-account';
 
 export const createTopupOrderSchema = z.object({
   coins: z
@@ -17,11 +18,7 @@ export const requestPayoutSchema = z.object({
     .trim()
     .min(2, 'Nama bank minimal 2 karakter')
     .max(50, 'Nama bank maksimal 50 karakter'),
-  account_number: z
-    .string()
-    .trim()
-    .min(4, 'Nomor rekening minimal 4 karakter')
-    .max(30, 'Nomor rekening maksimal 30 karakter'),
+  account_number: saveMitraBankAccountSchema.shape.account_number,
   bank_account_name: z
     .string()
     .trim()
@@ -31,6 +28,6 @@ export const requestPayoutSchema = z.object({
 
 export const adminPayoutQuerySchema = z.object({
   status: z.enum(['requested', 'paid', 'rejected']).optional(),
-  page: z.coerce.number().int().min(1).default(1),
+  page: z.coerce.number().int().min(1).max(1_000_000).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });
