@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { Award, Clock, HeartHandshake, ListOrdered, Lock, MessageCircle, ShieldCheck } from "lucide-react";
+import { Award, Clock, HeartHandshake, Lock } from "lucide-react";
 import Layouts from "@/components/shared/layouts";
 import { Button } from "@/components/ui/button";
 import { ChatPreview } from "./chat-preview";
@@ -18,7 +18,7 @@ export default function HeroSection() {
   return (
     <section
       id="hero"
-      className="relative overflow-hidden bg-gradient-to-b from-teal-50 via-teal-50/40 to-white pt-8 pb-16 lg:pt-14 lg:pb-20 dark:from-teal-950/40 dark:via-slate-950 dark:to-slate-950"
+      className="relative overflow-hidden bg-gradient-to-b from-teal-50 via-teal-50/40 to-white pt-8 pb-12 lg:pt-12 lg:pb-14 dark:from-teal-950/40 dark:via-slate-950 dark:to-slate-950"
     >
       {/* Satu cahaya lembut di belakang ruang chat, supaya mata tertuju ke sana. */}
       <div
@@ -43,32 +43,22 @@ export default function HeroSection() {
                 </svg>
               </span>
             </h1>
-            <p className="max-w-[600px] text-lg leading-relaxed text-slate-600 dark:text-slate-300">
-              Chat dengan psikolog klinis, atau curhat dulu ke relawan pendengar sebaya. Kamu boleh memakai nama samaran.
+            <p className="max-w-[480px] text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+              Chat dengan psikolog klinis, atau curhat dulu ke relawan pendengar sebaya.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
               <Button asChild className={primaryButton}>
-                <Link href="/register">
-                  <MessageCircle className="size-5" aria-hidden />
-                  Mulai Konseling
-                </Link>
+                <Link href="/register">Mulai Konseling</Link>
               </Button>
               <Button asChild className={outlineButton}>
-                <a href="#cara-kerja">
-                  <ListOrdered className="size-5" aria-hidden />
-                  Lihat cara kerja
-                </a>
+                <a href="#cara-kerja">Lihat cara kerja</a>
               </Button>
             </div>
-            <p className="flex gap-2 text-slate-600 dark:text-slate-300">
-              <ShieldCheck size={20} aria-hidden className="mt-0.5 shrink-0 text-teal-700 dark:text-teal-400" />
-              Izin praktik setiap psikolog diperiksa admin sebelum akunnya aktif.
-            </p>
           </div>
           <ChatPreview />
         </div>
 
-        <Reveal className="mt-14 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:mt-20 lg:p-7 dark:border-slate-800 dark:bg-slate-900">
+        <Reveal className="mt-10 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:mt-14 lg:p-7 dark:border-slate-800 dark:bg-slate-900">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-7 text-center md:grid-cols-4 md:gap-0 md:divide-x md:divide-slate-200 dark:md:divide-slate-800">
             {HIGHLIGHTS.map(({ icon: Icon, title, description }) => (
               <div key={title} className="md:px-4">

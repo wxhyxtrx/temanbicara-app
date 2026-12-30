@@ -13,12 +13,12 @@ const STEPS = [
 
 export default function StepsSection() {
   return (
-    <section id="cara-kerja" className="scroll-mt-20 bg-slate-50 py-16 md:py-24 dark:bg-slate-950">
+    <section id="cara-kerja" className="scroll-mt-20 bg-slate-50 py-12 md:py-16 dark:bg-slate-950">
       <Layouts>
         <Reveal>
           <h2 className={`${sectionTitle} md:text-center`}>Dari daftar sampai sesi pertama</h2>
         </Reveal>
-        <ol className="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-5 md:mt-12 lg:grid-cols-4">
+        <ol className="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-5 md:mt-8 lg:grid-cols-4">
           {STEPS.map(({ icon: Icon, title, description }, i) => (
             <li key={title}>
               <Reveal

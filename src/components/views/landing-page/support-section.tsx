@@ -21,7 +21,7 @@ const ACCESS = [
 
 export default function SupportSection() {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-teal-900 via-teal-950 to-slate-950 py-16 text-white md:py-24">
+    <section className="relative overflow-hidden bg-gradient-to-b from-teal-900 via-teal-950 to-slate-950 py-12 text-white md:py-16">
       <div aria-hidden className="pointer-events-none absolute top-0 right-1/4 size-96 rounded-full bg-teal-500/10 blur-3xl" />
 
       <Layouts className="relative flex flex-col gap-12 lg:flex-row lg:items-center lg:gap-20">
